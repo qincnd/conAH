@@ -54,6 +54,12 @@
 - **防回环**：双端均基于内容 SHA-256 哈希去重，避免 A → B → A 乒乓循环。
 - **本机控制接口（仅限 `127.0.0.1`）**：`/internal/status`、`/internal/clip/heartbeat` 等，供 KernelSU WebUI 与 `ClipDaemon` 使用（在无 `curl` 的 HyperOS 4 上自动回退 `toybox nc -w 3` + `HTTP/1.0`）。
 
+### 2.3 蓝牙 BLE 靠近自动配对与纯蓝牙离线短文本同步（`BleProximityBridge.kt`）
+- **独立 GATT 服务**：`0000C0A1-0000-1000-8000-00805F9B34FB`（16-bit `0xC0A1` 广播 + 6 字节 `deviceId` ServiceData），与 MTA `0x3331/0x9955` 完全隔离，AOSP 与 HyperOS 精简模式均默认运行。
+- **特征值**：`0xC0A2`（配对请求/确认 `pair_req` / `pair_ack`）、`0xC0A3`（纯蓝牙短文本剪贴板投递，支持 4 字节魔数分片重组，上限 1500 字节 UTF-8）。
+- **近距离防误连与防竞态**：仅在 `RSSI ≥ -60 dBm` 时自动触发，按 `deviceId` 字典序决定唯一发起方，接收方弹出高优先级通知及应用内卡片确认（`PairActionReceiver`），单点同意后回传 `pair_ack` 完成双向配对。
+- **无局域网自动降级**：`ClipSyncServer.broadcastText()` 在目标 `host` 为空或 HTTP 推送失败时，自动降级通过 `BleProximityBridge.sendClipTextSync()` 走纯蓝牙 GATT 投递。
+
 ---
 
 ## 3. 零依赖 Shizuku v13 与后台剪贴板守护（`ClipDaemon`）

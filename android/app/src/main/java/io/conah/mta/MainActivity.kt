@@ -66,6 +66,9 @@ class MainActivity : Activity() {
 
     // Tab 1: Pair & Clipboard
     private lateinit var clipMasterSwitch: Switch
+    private lateinit var blePendingCard: LinearLayout
+    private lateinit var blePendingBox: LinearLayout
+    private lateinit var bleNearbyBox: LinearLayout
     private lateinit var pairCodeView: TextView
     private lateinit var pairExpireView: TextView
     private lateinit var pairedListBox: LinearLayout
@@ -86,6 +89,7 @@ class MainActivity : Activity() {
     private lateinit var stRootView: TextView
     private lateinit var adbCmdView: TextView
     private lateinit var swAutoStart: Switch
+    private lateinit var swProxPair: Switch
     private lateinit var swHideIcon: Switch
     private var swAutoAccept: Switch? = null
 
@@ -124,6 +128,7 @@ class MainActivity : Activity() {
         super.onResume()
         NearbyScanner.addListener(liveListener)
         ShizukuHelper.addListener(liveListener)
+        BleProximityBridge.addListener(liveListener)
         uiHandler.removeCallbacks(ticker)
         uiHandler.post(ticker)
         refreshAll()
@@ -132,6 +137,7 @@ class MainActivity : Activity() {
     override fun onPause() {
         NearbyScanner.removeListener(liveListener)
         ShizukuHelper.removeListener(liveListener)
+        BleProximityBridge.removeListener(liveListener)
         uiHandler.removeCallbacks(ticker)
         super.onPause()
     }
@@ -439,12 +445,32 @@ class MainActivity : Activity() {
         clipCard.addView(swRow.first)
         col.addView(clipCard, cardLp(0))
 
+        // Incoming BLE Proximity Pairing Requests Card (visible when pending)
+        blePendingCard = theme.card(theme.tertiaryContainer).apply { visibility = View.GONE }
+        blePendingCard.addView(TextView(this).apply {
+            text = getString(R.string.ble_pending_title)
+            textSize = 15f
+            setTypeface(Typeface.SANS_SERIF, Typeface.BOLD)
+            setTextColor(theme.onTertiaryContainer)
+            setPadding(0, 0, 0, theme.dp(8))
+        })
+        blePendingBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        blePendingCard.addView(blePendingBox)
+        col.addView(blePendingCard, cardLp(14))
+
         // Paired Devices Card
         val pairedCard = theme.card()
         pairedCard.addView(sectionTitle(getString(R.string.pair_paired_title)))
         pairedListBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         pairedCard.addView(pairedListBox)
         col.addView(pairedCard, cardLp(14))
+
+        // Nearby BLE Devices (Offline Proximity Pairing)
+        val bleCard = theme.card()
+        bleCard.addView(sectionTitle(getString(R.string.ble_nearby_title)))
+        bleNearbyBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        bleCard.addView(bleNearbyBox)
+        col.addView(bleCard, cardLp(14))
 
         // 6-Digit Pairing Code Card
         val codeCard = theme.card().apply { gravity = Gravity.CENTER_HORIZONTAL }
@@ -723,6 +749,16 @@ class MainActivity : Activity() {
         behCard.addView(rAutoStart.first)
         behCard.addView(theme.divider())
 
+        val rProxPair = makeSwitchRow(
+            getString(R.string.settings_prox_pair_title),
+            getString(R.string.settings_prox_pair_desc)
+        ) { enabled ->
+            MtaForegroundService.setProximityPairEnabled(this, enabled)
+        }
+        swProxPair = rProxPair.second
+        behCard.addView(rProxPair.first)
+        behCard.addView(theme.divider())
+
         val rHideIcon = makeSwitchRow(
             getString(R.string.settings_hide_icon_title),
             getString(R.string.settings_hide_icon_desc)
@@ -821,9 +857,11 @@ class MainActivity : Activity() {
 
             // Tab 1: Pair & Clipboard
             clipMasterSwitch.isChecked = MtaForegroundService.isClipSyncEnabled(this)
+            renderBlePending(BleProximityBridge.pendingRequests())
             pairCodeView.text = srv?.currentPairingCode() ?: "------"
             updateCountdown()
             renderPairedList(paired)
+            renderBleNearby(BleProximityBridge.nearbySnapshot(), paired)
             renderLanList(lanPeers)
             val clipInfo = srv?.lastClipInfo()
             lastClipView.text = if (clipInfo != null && clipInfo.third > 0L) {
@@ -863,6 +901,7 @@ class MainActivity : Activity() {
             )
             adbCmdView.text = ClipDaemonLauncher.buildAdbCopyCommand(srv?.syncPortValue() ?: ClipSyncServer.DEFAULT_PORT)
             swAutoStart.isChecked = SystemEnv.isAutoStartEnabled(this)
+            swProxPair.isChecked = MtaForegroundService.isProximityPairEnabled(this)
             swHideIcon.isChecked = SystemEnv.isHideIconEnabled(this)
             swAutoAccept?.isChecked = prefs.getBoolean(MtaForegroundService.KEY_AUTO_ACCEPT, true)
         } finally {
@@ -879,6 +918,89 @@ class MainActivity : Activity() {
             getString(R.string.pair_code_expires, "$mm:$ss")
         } else {
             getString(R.string.pair_code_expired)
+        }
+    }
+
+    private fun renderBlePending(list: List<BleProximityBridge.PendingPairRequest>) {
+        blePendingBox.removeAllViews()
+        if (list.isEmpty()) {
+            blePendingCard.visibility = View.GONE
+            return
+        }
+        blePendingCard.visibility = View.VISIBLE
+        for ((idx, req) in list.withIndex()) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = theme.roundedBg(theme.surfaceContainerLow, 16)
+                setPadding(theme.dp(12), theme.dp(10), theme.dp(12), theme.dp(10))
+            }
+            row.addView(TextView(this).apply {
+                text = getString(R.string.ble_pair_notif_text, req.deviceName)
+                textSize = 14f
+                setTypeface(Typeface.SANS_SERIF, Typeface.BOLD)
+                setTextColor(theme.onSurface)
+            })
+            val btns = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            val bAccept = theme.pillButton(getString(R.string.ble_pair_accept), filled = true, small = true) {
+                BleProximityBridge.acceptIncomingPair(this, req.deviceId)
+                refreshAll()
+            }
+            val bDecline = theme.pillButton(getString(R.string.ble_pair_decline), filled = false, tonal = true, small = true) {
+                BleProximityBridge.declineIncomingPair(this, req.deviceId)
+                refreshAll()
+            }
+            btns.addView(bAccept, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = theme.dp(8) })
+            btns.addView(bDecline)
+            row.addView(btns, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = theme.dp(8) })
+            blePendingBox.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                if (idx > 0) topMargin = theme.dp(8)
+            })
+        }
+    }
+
+    private fun renderBleNearby(
+        list: List<BleProximityBridge.NearbyBlePeer>,
+        paired: List<ClipSyncServer.PairedDevice>
+    ) {
+        bleNearbyBox.removeAllViews()
+        if (list.isEmpty()) {
+            bleNearbyBox.addView(emptyHint(getString(R.string.ble_nearby_empty)))
+            return
+        }
+        val pairedIds = paired.map { it.id.lowercase() }.toSet()
+        for ((idx, peer) in list.withIndex()) {
+            val isPaired = pairedIds.contains(peer.deviceId.lowercase())
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = theme.roundedBg(theme.surfaceContainerLow, 16)
+                setPadding(theme.dp(14), theme.dp(10), theme.dp(14), theme.dp(10))
+            }
+            val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            info.addView(TextView(this).apply {
+                text = "ConAH (${peer.deviceId.take(8)})"
+                textSize = 14f
+                setTypeface(Typeface.SANS_SERIF, Typeface.BOLD)
+                setTextColor(theme.onSurface)
+            })
+            info.addView(TextView(this).apply {
+                text = "BLE · ${peer.rssi} dBm"
+                textSize = 12f
+                setTextColor(theme.onSurfaceVariant)
+            })
+            row.addView(info, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (isPaired) {
+                row.addView(theme.chip(getString(R.string.ble_status_paired), theme.tertiaryContainer, theme.onTertiaryContainer))
+            } else {
+                row.addView(theme.pillButton(getString(R.string.ble_btn_pair), filled = true, small = true) {
+                    if (BleProximityBridge.manualPair(peer.deviceId)) {
+                        Toast.makeText(this, getString(R.string.ble_pair_sent_fmt, peer.deviceId.take(8)), Toast.LENGTH_SHORT).show()
+                    }
+                })
+            }
+            bleNearbyBox.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                if (idx > 0) topMargin = theme.dp(8)
+            })
         }
     }
 

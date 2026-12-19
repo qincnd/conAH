@@ -46,6 +46,7 @@ class MtaForegroundService : Service() {
         const val KEY_NAME = "device_name"
         const val KEY_AUTO_ACCEPT = "auto_accept"
         const val KEY_CLIP_SYNC = "clip_sync"
+        const val KEY_PROXIMITY_PAIR = "proximity_pair"
         const val KEY_SYNC_PORT = "sync_port"
         const val KEY_STATUS = "status"
         const val KEY_FILE_SHARE = "file_share"
@@ -70,6 +71,14 @@ class MtaForegroundService : Service() {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putBoolean(KEY_CLIP_SYNC, enabled).apply()
             ClipTileService.requestRefresh(context)
+        }
+
+        fun isProximityPairEnabled(context: Context): Boolean =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_PROXIMITY_PAIR, true)
+
+        fun setProximityPairEnabled(context: Context, enabled: Boolean) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_PROXIMITY_PAIR, enabled).apply()
         }
 
         fun setUserStopped(context: Context, userStopped: Boolean) {
@@ -115,12 +124,15 @@ class MtaForegroundService : Service() {
                 }
                 Intent.ACTION_SCREEN_OFF -> nearbyScanner?.onScreenStateChanged(false)
                 BluetoothAdapter.ACTION_STATE_CHANGED -> {
-                    if (!SystemEnv.isFileShareEnabled(this@MtaForegroundService)) return
                     val state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)
                     if (state == BluetoothAdapter.STATE_ON) {
-                        ensureGatt()
-                        nearbyScanner?.onBluetoothStateChanged(true)
+                        BleProximityBridge.start(this@MtaForegroundService)
+                        if (SystemEnv.isFileShareEnabled(this@MtaForegroundService)) {
+                            ensureGatt()
+                            nearbyScanner?.onBluetoothStateChanged(true)
+                        }
                     } else if (state == BluetoothAdapter.STATE_OFF || state == BluetoothAdapter.STATE_TURNING_OFF) {
+                        BleProximityBridge.stop()
                         nearbyScanner?.onBluetoothStateChanged(false)
                     }
                 }
@@ -157,6 +169,7 @@ class MtaForegroundService : Service() {
             prefs.edit().putString(KEY_STATUS, lastState).apply()
             runCatching { nearbyScanner?.stopAndClear() }
             nearbyScanner = null
+            runCatching { BleProximityBridge.stop() }
             ConahTileService.requestRefresh(this)
             stopSelf()
             return START_NOT_STICKY
@@ -211,6 +224,7 @@ class MtaForegroundService : Service() {
 
         startForegroundCompat()
         ensureSyncServer()
+        BleProximityBridge.start(this)
         if (prefs.getBoolean(KEY_CLIP_SYNC, true)) {
             worker.execute {
                 runCatching { ClipDaemonLauncher.ensureStarted(this) }
@@ -246,6 +260,7 @@ class MtaForegroundService : Service() {
         runCatching { unregisterReceiver(systemStateReceiver) }
         runCatching { nearbyScanner?.stopAndClear() }
         nearbyScanner = null
+        runCatching { BleProximityBridge.stop() }
         runCatching { syncServer?.stop() }
         syncServer = null
         runCatching { gatt?.stop() }

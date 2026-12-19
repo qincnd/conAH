@@ -10,8 +10,8 @@ android {
         applicationId = "io.conah.mta"
         minSdk = 31          // Android 12
         targetSdk = 36       // Android 16；Android 17 上按向后兼容运行
-        versionCode = 9
-        versionName = "0.4.1"
+        versionCode = 10
+        versionName = "0.4.2"
     }
 
     buildTypes {

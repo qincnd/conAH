@@ -150,4 +150,20 @@
     <string name="toast_logs_cleared">Logs cleared</string>
     <string name="toast_service_not_running">Service is not running</string>
     <string name="toast_filled_peer">Filled %1$s (%2$s:%3$d)</string>
+
+    <!-- BLE Proximity Pairing -->
+    <string name="ble_pair_channel_name">Nearby BLE Pairing</string>
+    <string name="ble_pair_notif_title">Nearby pairing request</string>
+    <string name="ble_pair_notif_text">%1$s is nearby and wants to pair via Bluetooth</string>
+    <string name="ble_pair_accept">Accept</string>
+    <string name="ble_pair_decline">Decline</string>
+    <string name="ble_pair_done_fmt">Paired via Bluetooth: %1$s</string>
+    <string name="ble_pair_sent_fmt">Sent Bluetooth pairing request to %1$s</string>
+    <string name="ble_pending_title">Incoming Bluetooth Pairing</string>
+    <string name="ble_nearby_title">Nearby Bluetooth (Offline Pairing)</string>
+    <string name="ble_nearby_empty">Hold another ConAH device close to auto-pair via Bluetooth — no LAN required.</string>
+    <string name="ble_btn_pair">Pair</string>
+    <string name="ble_status_paired">Paired</string>
+    <string name="settings_prox_pair_title">Nearby Bluetooth auto-pair</string>
+    <string name="settings_prox_pair_desc">Detect close ConAH devices via BLE and prompt to pair (also syncs short text offline)</string>
 </resources>

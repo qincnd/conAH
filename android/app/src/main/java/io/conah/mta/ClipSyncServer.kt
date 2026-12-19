@@ -200,6 +200,52 @@ class ClipSyncServer(
 
     fun syncPortValue(): Int = port
 
+    fun localDeviceId(): String = deviceId
+
+    fun isPaired(id: String): Boolean = paired.any { it.id.equals(id, ignoreCase = true) }
+
+    fun acceptBlePair(
+        peerId: String,
+        peerName: String,
+        peerType: String,
+        peerHost: String,
+        peerPort: Int,
+        token: String
+    ) {
+        val dev = PairedDevice(
+            id = peerId,
+            name = peerName.ifBlank { peerId },
+            type = peerType.ifBlank { "android" },
+            host = peerHost,
+            port = if (peerPort in 1..65535) peerPort else DEFAULT_PORT,
+            token = token,
+            clipSync = true,
+            lastSeen = System.currentTimeMillis()
+        )
+        upsertPaired(dev)
+        log("蓝牙配对已保存: ${dev.name} (id=${dev.id}, ip=${dev.host.ifBlank { "纯蓝牙" }})")
+    }
+
+    fun onBleTextReceived(peerId: String, token: String, sourceName: String, text: String) {
+        val peer = paired.firstOrNull { it.id.equals(peerId, ignoreCase = true) && it.token == token }
+        if (peer == null) {
+            log("忽略未授权蓝牙剪贴板 (peerId=$peerId)")
+            return
+        }
+        if (!clipSyncProvider() || !peer.clipSync) return
+        if (text.isEmpty() || text.toByteArray(Charsets.UTF_8).size > MAX_TEXT_BYTES) return
+        val hash = "txt:" + sha256Hex(text.toByteArray(Charsets.UTF_8))
+        if (hash == lastClipHash) return
+        lastClipKind = "text"
+        lastClipText = text
+        lastClipHash = hash
+        lastClipSource = sourceName.ifBlank { peer.name }
+        lastClipTs = System.currentTimeMillis()
+        peer.lastSeen = lastClipTs
+        writeSystemClipboardText(text)
+        log("收到蓝牙剪贴板 ← ${lastClipSource} (${text.length}字): ${text.take(40).replace('\n', ' ')}")
+    }
+
     fun currentDeviceName(): String = deviceNameProvider()
 
     fun currentLocalIps(): List<String> = listLocalIps()
@@ -882,20 +928,30 @@ class ClipSyncServer(
         val targets = paired.filter {
             if (onlyTargetId != null) it.id == onlyTargetId else it.clipSync
         }
+        val textBytes = text.toByteArray(Charsets.UTF_8).size
         var okCount = 0
         for (peer in targets) {
-            if (peer.host.isBlank()) continue
-            val payload = JSONObject()
-                .put("kind", "text")
-                .put("text", text)
-                .put("sourceId", deviceId)
-                .put("sourceName", deviceNameProvider())
-                .put("ts", System.currentTimeMillis())
-            val res = httpPostJson("http://${peer.host}:${peer.port}/api/clip/push", payload, peer.token)
-            if (res != null && res.optBoolean("ok", false)) {
-                peer.lastSeen = System.currentTimeMillis()
-                okCount++
+            var delivered = false
+            if (peer.host.isNotBlank()) {
+                val payload = JSONObject()
+                    .put("kind", "text")
+                    .put("text", text)
+                    .put("sourceId", deviceId)
+                    .put("sourceName", deviceNameProvider())
+                    .put("ts", System.currentTimeMillis())
+                val res = httpPostJson("http://${peer.host}:${peer.port}/api/clip/push", payload, peer.token)
+                if (res != null && res.optBoolean("ok", false)) {
+                    peer.lastSeen = System.currentTimeMillis()
+                    delivered = true
+                }
             }
+            if (!delivered && textBytes <= BleProximityBridge.MAX_BLE_TEXT_BYTES) {
+                if (BleProximityBridge.sendClipTextSync(peer.id, peer.token, text, deviceNameProvider())) {
+                    peer.lastSeen = System.currentTimeMillis()
+                    delivered = true
+                }
+            }
+            if (delivered) okCount++
         }
         return okCount
     }
