@@ -150,6 +150,7 @@ python3 tools/pack_module.py \
 
 - 核心技术架构与协议说明：[TECHNICAL.md](TECHNICAL.md)
 - 协议参考：CatShare / HandySend / mtapy / RikkaApps Shizuku-API
+- 作者：`qincnd`（`qincnd@qincnd.eu.org`）
 - 开源协议：本项目采用 [MIT License](LICENSE) 开源。
 
 
