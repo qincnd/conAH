@@ -1,6 +1,6 @@
 # ConAH — HyperOS ↔ AOSP ↔ Windows 互传与共享剪贴板桥
 
-[![Version](https://img.shields.io/badge/version-v0.4.1-blue)](#)
+[![Version](https://img.shields.io/badge/version-v0.4.2-blue)](#)
 [![Android](https://img.shields.io/badge/Android-12%20~%2017-green)](#)
 [![Zero Deps](https://img.shields.io/badge/dependencies-zero%20third--party-orange)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -14,6 +14,14 @@
 > [!NOTE]
 > **兼容性与测试说明**
 > 目前仅在 **AOSP 15** 与 **HyperOS 4.0**（以及 Windows 11）上完成了真机实测验证，**其他 Android / ROM 版本不保证一定能够正常使用**。非常欢迎大家在不同机型与系统版本上进行测试并提交 Issue / PR / email 反馈！
+
+---
+
+## 界面预览
+
+| HyperOS 4.0 首页（Shizuku 授权） | HyperOS 4.0 配对与蓝牙离线同步 | AOSP 15 设置与关于（Monet 取色） | AOSP 15 KernelSU WebUI |
+| :---: | :---: | :---: | :---: |
+| <img src="assets/demo-hyperos-home.png" width="210" /> | <img src="assets/demo-hyperos-clip.png" width="210" /> | <img src="assets/demo-aosp-settings.png" width="210" /> | <img src="assets/demo-aosp-webui.png" width="210" /> |
 
 ---
 
@@ -143,6 +151,9 @@ python3 tools/pack_module.py \
 | `DEVICE_NAME` | 自动读取系统设备名 | BLE 广播与局域网发现显示的设备名称 |
 | `AUTO_ACCEPT` | `true` | AOSP 模式下收到文件传输请求时是否自动接收 |
 | `CLIP_SYNC` | `true` | 是否开启双向共享剪贴板 |
+| `PROXIMITY_PAIR` | `true` | 是否开启蓝牙靠近自动配对与离线短文本同步 |
+| `SHARE_TIMEOUT_MIN` | `10` | 互传开启后自动关闭时长（分钟，默认 10；`0` 表示永不关闭） |
+| `SHOW_NOTIF` | `false` | 是否显示通知栏常驻图标（默认 `false` 静默隐藏） |
 | `WATCHDOG_INTERVAL` | `30` | 守护看门狗检查间隔（秒） |
 
 ---
