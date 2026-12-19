@@ -3,7 +3,7 @@
 [![Version](https://img.shields.io/badge/version-v0.4.1-blue)](#)
 [![Android](https://img.shields.io/badge/Android-12%20~%2017-green)](#)
 [![Zero Deps](https://img.shields.io/badge/dependencies-zero%20third--party-orange)](#)
-[![Magisk / KernelSU](https://img.shields.io/badge/Root-Magisk%20%2F%20KernelSU%20%2F%20Shizuku-purple)](#)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **ConAH** 是一套零第三方依赖的跨设备互联方案，支持 **Magisk / KernelSU 模块** 与 **独立伴侣 App** 两种部署形态，让 **AOSP**、**HyperOS / MIUI** 与 **Windows** 之间实现系统级无感文件互传与双向共享剪贴板。
 
@@ -13,7 +13,7 @@
 
 > [!NOTE]
 > **兼容性与测试说明**
-> 目前仅在 **AOSP 15** 与 **HyperOS 4.0**（以及 Windows 11）上完成了真机实测验证，**其他 Android / ROM 版本不保证一定能够正常使用**。非常欢迎大家在不同机型与系统版本上进行测试并提交 Issue / PR 反馈！
+> 目前仅在 **AOSP 15** 与 **HyperOS 4.0**（以及 Windows 11）上完成了真机实测验证，**其他 Android / ROM 版本不保证一定能够正常使用**。非常欢迎大家在不同机型与系统版本上进行测试并提交 Issue / PR / email 反馈！
 
 ---
 
@@ -75,9 +75,8 @@ ConAH/
 │   ├── pack_module.py               模块打包脚本（内置 APK + 自动校验 LF/权限）
 │   ├── win_clipboard_sync.py        Windows 双向文本/图片共享剪贴板客户端
 │   └── win_mta_sender.py            Windows MTA 协议发送测试工具
-├── docs/
-│   ├── HyperOS-AOSP-互联方案调查报告.md
-│   └── MTA-协议笔记.md
+├── TECHNICAL.md                     核心技术架构与协议说明
+├── LICENSE                          MIT 开源协议
 └── .github/workflows/build.yml      GitHub Actions 自动构建与 Release 发布
 ```
 
@@ -147,8 +146,12 @@ python3 tools/pack_module.py \
 
 ---
 
-## 参考与文档
+## 技术文档与开源协议
 
-- 架构调研与方案对比：[docs/HyperOS-AOSP-互联方案调查报告.md](docs/HyperOS-AOSP-互联方案调查报告.md)
-- MTA 协议逆向与互操作笔记：[docs/MTA-协议笔记.md](docs/MTA-协议笔记.md)
+- 核心技术架构与协议说明：[TECHNICAL.md](TECHNICAL.md)
 - 协议参考：CatShare / HandySend / mtapy / RikkaApps Shizuku-API
+- 开源协议：本项目采用 [MIT License](LICENSE) 开源。
+
+
+## 作者
+qincnd 邮箱地址 qincnd@qincnd.eu.org
