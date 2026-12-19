@@ -6,6 +6,7 @@
   let selectedAuthMode = "auto";
 
   const $ = (id) => document.getElementById(id);
+  const t = (...args) => (window.ConahI18n ? window.ConahI18n.t(...args) : args[0]);
 
   function toast(msg) {
     const el = $("toast");
@@ -98,11 +99,11 @@
   }
 
   function formatAgo(ts) {
-    if (!ts) return "从未";
+    if (!ts) return t("agoNever");
     const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-    if (diff < 60) return `${diff} 秒前`;
-    if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`;
-    return `${Math.floor(diff / 3600)} 小时前`;
+    if (diff < 60) return t("agoSec", diff);
+    if (diff < 3600) return t("agoMin", Math.floor(diff / 60));
+    return t("agoHr", Math.floor(diff / 3600));
   }
 
   function setSegmented(containerId, value) {
@@ -140,54 +141,52 @@
     const paired = state.paired || [];
     const ips = state.ips || [];
 
-    $("appTitle").textContent = isHyper ? "共享剪贴板" : "ConAH 互传";
-    $("modeChip").textContent = isHyper ? `${romTag} · 精简` : `${romTag} · 完整`;
+    $("appTitle").textContent = isHyper ? t("appTitleHyper") : t("appTitleAosp");
+    $("modeChip").textContent = isHyper ? t("modeLite", romTag) : t("modeFull", romTag);
     $("subtitle").textContent = isHyper
-      ? `${state.deviceName} · 文件传输走系统小米互传`
-      : `${state.deviceName} · ${state.bleState || "待命"}`;
+      ? t("subHyper", state.deviceName)
+      : t("subAosp", state.deviceName, state.bleState || t("standby"));
 
     $("heroPaired").textContent = String(paired.length);
     $("heroDaemon").textContent = state.daemonAlive
-      ? `${(state.daemonSource || "ok").toUpperCase()} 在线`
-      : "未运行";
-    $("heroIcon").textContent = state.hideIcon ? "已隐藏" : "显示中";
+      ? t("daemonOnline", (state.daemonSource || "ok").toUpperCase())
+      : t("daemonOff");
+    $("heroIcon").textContent = state.hideIcon ? t("iconHidden") : t("iconShown");
 
     $("hyperOsBanner").classList.toggle("hidden", !isHyper);
     $("rowStBle").classList.toggle("hidden", isHyper);
     $("rowStMac").classList.toggle("hidden", isHyper);
     $("rowAutoAccept").classList.toggle("hidden", isHyper);
-    $("lblStName").textContent = isHyper ? "设备名称" : "广播设备名";
-    $("lblCfgName").textContent = isHyper
-      ? "本机设备名（局域网 / 剪贴板显示，留空自动读取系统名称）"
-      : "BLE 显示设备名（留空自动读取系统名称）";
+    $("lblStName").textContent = isHyper ? t("kvDevNameHyper") : t("kvDevNameAosp");
+    $("lblCfgName").textContent = isHyper ? t("lblCfgNameHyper") : t("lblCfgNameAosp");
 
-    $("stMode").textContent = isHyper ? `${romTag} 精简模式（仅配对与剪贴板）` : `${romTag} 完整互传模式`;
+    $("stMode").textContent = isHyper ? t("modeDescHyper", romTag) : t("modeDescAosp", romTag);
     $("stBle").textContent = state.bleState || "-";
     $("stName").textContent = state.deviceName || "-";
-    $("stMac").textContent = state.mac || "未获取";
-    $("stIps").textContent = ips.length ? ips.join(", ") : "未连接局域网/热点";
+    $("stMac").textContent = state.mac || t("macUnknown");
+    $("stIps").textContent = ips.length ? ips.join(", ") : t("ipNone");
     $("stPort").textContent = String(state.syncPort || DEFAULT_PORT);
 
     // 授权与守护状态
     const authPill = $("authStatusPill");
     if (state.daemonAlive) {
-      authPill.textContent = `运行中 · ${state.daemonSource || "root"}`;
+      authPill.textContent = t("authRunning", state.daemonSource || "root");
       authPill.className = "m3-status-pill ok";
     } else {
-      authPill.textContent = "守护未运行";
+      authPill.textContent = t("authStopped");
       authPill.className = "m3-status-pill warn";
     }
     $("stDaemon").textContent = state.daemonAlive
       ? `PID ${state.daemonPid || "-"} · UID ${state.daemonUid ?? "-"} (${state.daemonSource || "-"})`
-      : "未检测到心跳";
+      : t("daemonNoBeat");
     $("stShizuku").textContent = !state.shizukuInstalled
-      ? "未安装"
+      ? t("shizukuNone")
       : !state.shizukuAlive
-      ? "已安装 · 未启动"
+      ? t("shizukuStopped")
       : state.shizukuGranted
-      ? "运行中 · 已授权"
-      : "运行中 · 待在 App 授权";
-    $("stRoot").textContent = state.hasRoot ? "可用（KSU / Magisk）" : "未检测到";
+      ? t("shizukuGranted")
+      : t("shizukuNeedPerm");
+    $("stRoot").textContent = state.hasRoot ? t("rootAvail") : t("rootNone");
     $("adbCmdBox").textContent = state.adbCommand || "";
 
     // 配置控件同步
@@ -213,11 +212,11 @@
 
     // 剪贴板 & 日志
     const clipSummary = state.lastClipKind === "image"
-      ? (state.lastClipText || "[图片]")
-      : `${(state.lastClipText || "").length} 字`;
+      ? (state.lastClipText || t("clipImageTag"))
+      : t("clipCharsFmt", (state.lastClipText || "").length);
     $("lastClipInfo").textContent = state.lastClipTs
-      ? `最近同步：${state.lastClipSource || "未知"} · ${formatAgo(state.lastClipTs)}（${clipSummary}）`
-      : "最近同步：暂无";
+      ? t("lastClipFmt", state.lastClipSource || "-", formatAgo(state.lastClipTs), clipSummary)
+      : t("lastClipNone");
     $("logBox").textContent = (state.logs || []).join("\n") || "(暂无日志)";
 
     // 局域网自动发现列表
@@ -262,7 +261,7 @@
     $("pairedCount").textContent = String(paired.length);
     const box = $("pairedList");
     if (!paired.length) {
-      box.innerHTML = `<div class="m3-empty">暂无已配对设备，前往底部「配对」使用 6 位配对码或局域网自动发现添加。</div>`;
+      box.innerHTML = `<div class="m3-empty">${escapeHtml(t("pairedEmpty"))}</div>`;
       return;
     }
     box.innerHTML = "";
@@ -290,9 +289,9 @@
           </label>
         </div>
         <div class="m3-peer-actions">
-          <button class="m3-btn m3-btn-filled m3-btn-sm peer-send">发剪贴板</button>
-          <button class="m3-btn m3-btn-tonal m3-btn-sm peer-rename">重命名</button>
-          <button class="m3-btn m3-btn-danger m3-btn-sm peer-del">删除</button>
+          <button class="m3-btn m3-btn-filled m3-btn-sm peer-send">${escapeHtml(t("btnSendClip"))}</button>
+          <button class="m3-btn m3-btn-tonal m3-btn-sm peer-rename">${escapeHtml(t("btnRename"))}</button>
+          <button class="m3-btn m3-btn-danger m3-btn-sm peer-del">${escapeHtml(t("btnDelete"))}</button>
         </div>
       `;
       el.querySelector(".peer-sync").addEventListener("change", async (ev) => {
@@ -329,7 +328,7 @@
     const remSec = Math.max(0, Math.floor((state.pairingExpiresAt - Date.now()) / 1000));
     const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
     const ss = String(remSec % 60).padStart(2, "0");
-    $("pairExpire").textContent = remSec > 0 ? `剩余有效时间：${mm}:${ss}` : "已过期，请刷新";
+    $("pairExpire").textContent = remSec > 0 ? t("pairExpireLeft", mm, ss) : t("pairExpired");
   }
 
   async function loadConfFile() {
@@ -381,6 +380,23 @@
   bindSegmented("segOsMode", (val) => { selectedOsMode = val; });
   bindSegmented("segAuthMode", (val) => { selectedAuthMode = val; });
   bindSegmented("segShareTimeout", (val) => { selectedShareTimeout = val; });
+  if (window.ConahI18n) {
+    setSegmented("segLang", window.ConahI18n.getPref());
+    window.ConahI18n.applyStatic();
+    bindSegmented("segLang", (val) => {
+      window.ConahI18n.setPref(val);
+      render();
+    });
+    const btnLang = $("btnLangToggle");
+    if (btnLang) {
+      btnLang.addEventListener("click", () => {
+        const next = window.ConahI18n.resolveLang() === "zh" ? "en" : "zh";
+        window.ConahI18n.setPref(next);
+        setSegmented("segLang", next);
+        render();
+      });
+    }
+  }
 
   $("btnRefresh").addEventListener("click", refresh);
   $("btnReloadLogs").addEventListener("click", refresh);

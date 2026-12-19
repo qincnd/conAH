@@ -16,9 +16,12 @@
       </div>
       <p id="subtitle" class="m3-subtitle">正在连接本地服务…</p>
     </div>
-    <button id="btnRefresh" class="m3-icon-btn" aria-label="刷新" title="刷新">
-      <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-    </button>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button id="btnLangToggle" class="m3-btn m3-btn-tonal m3-btn-sm" aria-label="Language" title="Language">EN</button>
+      <button id="btnRefresh" class="m3-icon-btn" aria-label="Refresh" title="Refresh">
+        <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      </button>
+    </div>
   </header>
 
   <main class="m3-main">
@@ -26,82 +29,82 @@
     <section id="tab-devices" class="m3-panel active">
       <div class="m3-hero">
         <div class="m3-hero-item">
-          <span class="m3-hero-label">已配对</span>
+          <span class="m3-hero-label" data-i18n="heroPaired">已配对</span>
           <strong id="heroPaired" class="m3-hero-val">0</strong>
         </div>
         <div class="m3-hero-divider"></div>
         <div class="m3-hero-item">
-          <span class="m3-hero-label">剪贴板守护</span>
-          <strong id="heroDaemon" class="m3-hero-val-sm">检测中</strong>
+          <span class="m3-hero-label" data-i18n="heroDaemon">剪贴板守护</span>
+          <strong id="heroDaemon" class="m3-hero-val-sm" data-i18n="detecting">检测中</strong>
         </div>
         <div class="m3-hero-divider"></div>
         <div class="m3-hero-item">
-          <span class="m3-hero-label">桌面图标</span>
+          <span class="m3-hero-label" data-i18n="heroIcon">桌面图标</span>
           <strong id="heroIcon" class="m3-hero-val-sm">--</strong>
         </div>
       </div>
 
       <div class="m3-card">
         <div class="m3-card-head">
-          <h2>已配对设备</h2>
+          <h2 data-i18n="pairedTitle">已配对设备</h2>
           <span id="pairedCount" class="m3-badge">0</span>
         </div>
         <div id="pairedList" class="m3-list">
-          <div class="m3-empty">暂无已配对设备，前往底部「配对」使用 6 位配对码或局域网自动发现添加。</div>
+          <div class="m3-empty" data-i18n="pairedEmpty">暂无已配对设备，前往底部「配对」使用 6 位配对码或局域网自动发现添加。</div>
         </div>
       </div>
 
       <div id="hyperOsBanner" class="m3-tonal-banner hidden">
         <div class="m3-banner-body">
-          <strong>HyperOS 精简模式已生效</strong>
-          <p>已隐藏本模块文件互传入口，文件传输继续使用系统「小米互传」；仅保留设备配对与双向共享剪贴板。</p>
+          <strong data-i18n="hyperBannerTitle">HyperOS 精简模式已生效</strong>
+          <p data-i18n="hyperBannerDesc">已隐藏本模块文件互传入口，文件传输继续使用系统「小米互传」；仅保留设备配对与双向共享剪贴板。</p>
         </div>
-        <button id="btnOpenMiShareTop" class="m3-btn m3-btn-tonal m3-btn-sm">小米互传</button>
+        <button id="btnOpenMiShareTop" class="m3-btn m3-btn-tonal m3-btn-sm" data-i18n="btnMiShare">小米互传</button>
       </div>
     </section>
 
     <!-- Tab 2: 新增配对 -->
     <section id="tab-pair" class="m3-panel">
       <div class="m3-card m3-center">
-        <span class="m3-overline">本机配对码</span>
+        <span class="m3-overline" data-i18n="pairCodeOverline">本机配对码</span>
         <div id="pairCode" class="m3-pair-code">------</div>
-        <div id="pairExpire" class="m3-muted">有效时间：--:--</div>
+        <div id="pairExpire" class="m3-muted" data-i18n="pairExpireInit">有效时间：--:--</div>
         <div id="qrBox" class="m3-qr-box"></div>
         <div id="pairUri" class="m3-mono-pill">-</div>
         <div class="m3-btn-row">
-          <button id="btnNewCode" class="m3-btn m3-btn-filled">刷新配对码</button>
-          <button id="btnCopyUri" class="m3-btn m3-btn-tonal">复制配对串</button>
+          <button id="btnNewCode" class="m3-btn m3-btn-filled" data-i18n="btnNewCode">刷新配对码</button>
+          <button id="btnCopyUri" class="m3-btn m3-btn-tonal" data-i18n="btnCopyUri">复制配对串</button>
         </div>
       </div>
 
       <div class="m3-card">
         <div class="m3-card-head">
-          <h2>局域网自动发现</h2>
-          <button id="btnScanLan" class="m3-btn m3-btn-tonal m3-btn-sm">扫描</button>
+          <h2 data-i18n="lanTitle">局域网自动发现</h2>
+          <button id="btnScanLan" class="m3-btn m3-btn-tonal m3-btn-sm" data-i18n="btnScan">扫描</button>
         </div>
-        <p class="m3-muted m3-sm">同 Wi-Fi / 热点下自动广播发现（UDP 49317），已配对设备 IP 变动会自动刷新。</p>
+        <p class="m3-muted m3-sm" data-i18n="lanDesc">同 Wi-Fi / 热点下自动广播发现（UDP 49317），已配对设备 IP 变动会自动刷新。</p>
         <div id="discoveredList" class="m3-list">
-          <div class="m3-empty">暂未发现同网段设备，可点击右上角「扫描」。</div>
+          <div class="m3-empty" data-i18n="lanEmpty">暂未发现同网段设备，可点击右上角「扫描」。</div>
         </div>
       </div>
 
       <div class="m3-card">
-        <h2>手动配对连接</h2>
+        <h2 data-i18n="manualTitle">手动配对连接</h2>
         <div class="m3-field">
-          <label for="connectHost">对方 IP 地址</label>
-          <input id="connectHost" type="text" placeholder="例如 10.163.73.46" />
+          <label for="connectHost" data-i18n="lblHost">对方 IP 地址</label>
+          <input id="connectHost" type="text" data-i18n-ph="phHost" placeholder="例如 10.163.73.46" />
         </div>
         <div class="m3-field-row">
           <div class="m3-field">
-            <label for="connectPort">端口</label>
+            <label for="connectPort" data-i18n="lblPort">端口</label>
             <input id="connectPort" type="number" value="49316" />
           </div>
           <div class="m3-field">
-            <label for="connectCode">6 位配对码</label>
+            <label for="connectCode" data-i18n="lblCode">6 位配对码</label>
             <input id="connectCode" type="text" maxlength="6" placeholder="123456" />
           </div>
         </div>
-        <button id="btnConnectPair" class="m3-btn m3-btn-filled m3-full">发起配对</button>
+        <button id="btnConnectPair" class="m3-btn m3-btn-filled m3-full" data-i18n="btnConnect">发起配对</button>
       </div>
     </section>
 
@@ -110,8 +113,8 @@
       <div class="m3-card">
         <div class="m3-switch-row">
           <div>
-            <strong>共享剪贴板（文本 + 图片）</strong>
-            <div class="m3-muted m3-sm">独立开关，关闭后仅暂停剪贴板同步</div>
+            <strong data-i18n="clipToggleTitle">共享剪贴板（文本 + 图片）</strong>
+            <div class="m3-muted m3-sm" data-i18n="clipToggleDesc">独立开关，关闭后仅暂停剪贴板同步</div>
           </div>
           <label class="m3-switch">
             <input id="quickClipToggle" type="checkbox" />
@@ -121,20 +124,20 @@
       </div>
 
       <div class="m3-card">
-        <h2>快速推送文本</h2>
+        <h2 data-i18n="quickSendTitle">快速推送文本</h2>
         <div class="m3-field">
-          <textarea id="clipText" rows="3" placeholder="输入要推送到已配对设备剪贴板的文本…"></textarea>
+          <textarea id="clipText" rows="3" data-i18n-ph="phClipText" placeholder="输入要推送到已配对设备剪贴板的文本…"></textarea>
         </div>
-        <button id="btnSendClipAll" class="m3-btn m3-btn-filled m3-full">推送至全部已配对设备</button>
-        <div id="lastClipInfo" class="m3-muted m3-sm m3-mt">最近同步：暂无</div>
+        <button id="btnSendClipAll" class="m3-btn m3-btn-filled m3-full" data-i18n="btnSendAll">推送至全部已配对设备</button>
+        <div id="lastClipInfo" class="m3-muted m3-sm m3-mt" data-i18n="lastClipNone">最近同步：暂无</div>
       </div>
 
       <div class="m3-card">
         <div class="m3-card-head">
-          <h2>运行日志</h2>
-          <button id="btnReloadLogs" class="m3-btn m3-btn-text m3-btn-sm">刷新</button>
+          <h2 data-i18n="logsTitle">运行日志</h2>
+          <button id="btnReloadLogs" class="m3-btn m3-btn-text m3-btn-sm" data-i18n="btnRefresh">刷新</button>
         </div>
-        <pre id="logBox" class="m3-log-box">(暂无日志)</pre>
+        <pre id="logBox" class="m3-log-box" data-i18n="logsEmpty">(暂无日志)</pre>
       </div>
     </section>
 
@@ -142,50 +145,56 @@
     <section id="tab-settings" class="m3-panel">
       <div class="m3-card">
         <div class="m3-card-head">
-          <h2>授权与剪贴板守护</h2>
-          <span id="authStatusPill" class="m3-status-pill">检测中</span>
+          <h2 data-i18n="authCardTitle">授权与剪贴板守护</h2>
+          <span id="authStatusPill" class="m3-status-pill" data-i18n="detecting">检测中</span>
         </div>
-        <div class="m3-kv"><span>守护进程</span><strong id="stDaemon">-</strong></div>
-        <div class="m3-kv"><span>Shizuku</span><strong id="stShizuku">-</strong></div>
-        <div class="m3-kv"><span>Root 环境</span><strong id="stRoot">-</strong></div>
+        <div class="m3-kv"><span data-i18n="kvDaemon">守护进程</span><strong id="stDaemon">-</strong></div>
+        <div class="m3-kv"><span data-i18n="kvShizuku">Shizuku</span><strong id="stShizuku">-</strong></div>
+        <div class="m3-kv"><span data-i18n="kvRoot">Root 环境</span><strong id="stRoot">-</strong></div>
 
-        <label class="m3-seg-label">首选授权方式（AUTH_MODE）</label>
+        <label class="m3-seg-label" data-i18n="lblAuthMode">首选授权方式（AUTH_MODE）</label>
         <div class="m3-segmented" id="segAuthMode">
-          <button type="button" data-val="auto">自动</button>
+          <button type="button" data-val="auto" data-i18n="segAuto">自动</button>
           <button type="button" data-val="root">Root</button>
           <button type="button" data-val="shizuku">Shizuku</button>
           <button type="button" data-val="adb">ADB</button>
         </div>
 
         <div class="m3-btn-row m3-mt">
-          <button id="btnStartDaemon" class="m3-btn m3-btn-filled">启动剪贴板守护</button>
-          <button id="btnCopyAdb" class="m3-btn m3-btn-tonal">复制 ADB 命令</button>
+          <button id="btnStartDaemon" class="m3-btn m3-btn-filled" data-i18n="btnStartDaemon">启动剪贴板守护</button>
+          <button id="btnCopyAdb" class="m3-btn m3-btn-tonal" data-i18n="btnCopyAdb">复制 ADB 命令</button>
         </div>
         <pre id="adbCmdBox" class="m3-adb-box">adb shell ...</pre>
       </div>
 
       <div class="m3-card">
-        <h2>系统与外观配置</h2>
-        <label class="m3-seg-label">运行模式（OS_MODE）</label>
+        <h2 data-i18n="sysCardTitle">系统与外观配置</h2>
+        <label class="m3-seg-label" data-i18n="lblLang">界面语言（Language）</label>
+        <div class="m3-segmented" id="segLang">
+          <button type="button" data-val="auto" data-i18n="langAuto">跟随系统</button>
+          <button type="button" data-val="zh">中文</button>
+          <button type="button" data-val="en">English</button>
+        </div>
+        <label class="m3-seg-label m3-mt" data-i18n="lblOsMode">运行模式（OS_MODE）</label>
         <div class="m3-segmented" id="segOsMode">
-          <button type="button" data-val="auto">自动</button>
-          <button type="button" data-val="hyperos">HyperOS 精简</button>
-          <button type="button" data-val="aosp">AOSP 完整</button>
+          <button type="button" data-val="auto" data-i18n="segAuto">自动</button>
+          <button type="button" data-val="hyperos" data-i18n="segHyperLite">HyperOS 精简</button>
+          <button type="button" data-val="aosp" data-i18n="segAospFull">AOSP 完整</button>
         </div>
 
         <div class="m3-field m3-mt">
           <label id="lblCfgName" for="cfgName">设备显示名（留空自动读取系统名称）</label>
-          <input id="cfgName" type="text" maxlength="16" placeholder="例如 Mi 10S" />
+          <input id="cfgName" type="text" maxlength="16" data-i18n-ph="phCfgName" placeholder="例如 Mi 10S" />
         </div>
         <div class="m3-field">
-          <label for="cfgPort">同步端口（SYNC_PORT）</label>
+          <label for="cfgPort" data-i18n="lblSyncPort">同步端口（SYNC_PORT）</label>
           <input id="cfgPort" type="number" min="1024" max="65535" value="49315" />
         </div>
 
         <div class="m3-switch-row">
           <div>
-            <strong>开机自动唤醒</strong>
-            <div class="m3-muted m3-sm">在 Root/模块环境下开机自动启动服务与剪贴板守护</div>
+            <strong data-i18n="swAutoStartTitle">开机自动唤醒</strong>
+            <div class="m3-muted m3-sm" data-i18n="swAutoStartDesc">在 Root/模块环境下开机自动启动服务与剪贴板守护</div>
           </div>
           <label class="m3-switch">
             <input id="cfgAutoStart" type="checkbox" />
@@ -195,8 +204,8 @@
 
         <div class="m3-switch-row">
           <div>
-            <strong>隐藏桌面图标</strong>
-            <div class="m3-muted m3-sm">模块默认隐藏；隐藏后仍可从本页或长按控制中心磁贴打开</div>
+            <strong data-i18n="swHideIconTitle">隐藏桌面图标</strong>
+            <div class="m3-muted m3-sm" data-i18n="swHideIconDesc">模块默认隐藏；隐藏后仍可从本页或长按控制中心磁贴打开</div>
           </div>
           <label class="m3-switch">
             <input id="cfgHideIcon" type="checkbox" />
@@ -206,8 +215,8 @@
 
         <div id="rowAutoAccept" class="m3-switch-row">
           <div>
-            <strong>自动接收文件</strong>
-            <div class="m3-muted m3-sm">收到 MTA 文件请求时自动接收并保存到 Download/ConAH</div>
+            <strong data-i18n="swAutoAcceptTitle">自动接收文件</strong>
+            <div class="m3-muted m3-sm" data-i18n="swAutoAcceptDesc">收到 MTA 文件请求时自动接收并保存到 Download/ConAH</div>
           </div>
           <label class="m3-switch">
             <input id="cfgAutoAccept" type="checkbox" />
@@ -217,8 +226,8 @@
 
         <div class="m3-switch-row">
           <div>
-            <strong>后台剪贴板双向同步</strong>
-            <div class="m3-muted m3-sm">与已配对设备实时同步文本与图片</div>
+            <strong data-i18n="swClipSyncTitle">后台剪贴板双向同步</strong>
+            <div class="m3-muted m3-sm" data-i18n="swClipSyncDesc">与已配对设备实时同步文本与图片</div>
           </div>
           <label class="m3-switch">
             <input id="cfgClipSync" type="checkbox" />
@@ -228,8 +237,8 @@
 
         <div class="m3-switch-row">
           <div>
-            <strong>蓝牙靠近自动配对</strong>
-            <div class="m3-muted m3-sm">靠近自动发现 ConAH 设备并弹窗配对，无局域网时蓝牙同步短文本</div>
+            <strong data-i18n="swProxPairTitle">蓝牙靠近自动配对</strong>
+            <div class="m3-muted m3-sm" data-i18n="swProxPairDesc">靠近自动发现 ConAH 设备并弹窗配对，无局域网时蓝牙同步短文本</div>
           </div>
           <label class="m3-switch">
             <input id="cfgProxPair" type="checkbox" checked />
@@ -239,8 +248,8 @@
 
         <div class="m3-switch-row">
           <div>
-            <strong>显示通知栏常驻通知</strong>
-            <div class="m3-muted m3-sm">默认关闭（静默折叠，不在状态栏显示常驻图标）</div>
+            <strong data-i18n="swShowNotifTitle">显示通知栏常驻通知</strong>
+            <div class="m3-muted m3-sm" data-i18n="swShowNotifDesc">默认关闭（静默折叠，不在状态栏显示常驻图标）</div>
           </div>
           <label class="m3-switch">
             <input id="cfgShowNotif" type="checkbox" />
@@ -248,36 +257,36 @@
           </label>
         </div>
 
-        <label class="m3-seg-label">互传自动关闭时长（SHARE_TIMEOUT_MIN）</label>
+        <label class="m3-seg-label" data-i18n="lblShareTimeout">互传自动关闭时长（SHARE_TIMEOUT_MIN）</label>
         <div class="m3-segmented" id="segShareTimeout">
-          <button type="button" data-val="5">5 分钟</button>
-          <button type="button" data-val="10" class="active">10 分钟</button>
-          <button type="button" data-val="30">30 分钟</button>
-          <button type="button" data-val="0">永不</button>
+          <button type="button" data-val="5" data-i18n="to5m">5 分钟</button>
+          <button type="button" data-val="10" class="active" data-i18n="to10m">10 分钟</button>
+          <button type="button" data-val="30" data-i18n="to30m">30 分钟</button>
+          <button type="button" data-val="0" data-i18n="toNever">永不</button>
         </div>
 
         <div class="m3-btn-row m3-mt">
-          <button id="btnSaveConf" class="m3-btn m3-btn-filled m3-grow">保存并热应用</button>
-          <button id="btnOpenApp" class="m3-btn m3-btn-outlined">打开 App</button>
+          <button id="btnSaveConf" class="m3-btn m3-btn-filled m3-grow" data-i18n="btnSaveConf">保存并热应用</button>
+          <button id="btnOpenApp" class="m3-btn m3-btn-outlined" data-i18n="btnOpenApp">打开 App</button>
         </div>
       </div>
 
       <div class="m3-card">
-        <h2>关于与开源</h2>
-        <div class="m3-kv"><span>开源仓库</span><strong>https://github.com/qincnd/conAH</strong></div>
-        <div class="m3-kv"><span>作者</span><strong>qincnd (qincnd@qincnd.eu.org)</strong></div>
-        <div class="m3-kv"><span>开源协议</span><strong>MIT License</strong></div>
-        <div class="m3-muted m3-sm m3-mt">提示：若传输文件失败，请检查是否开启个人热点，尝试关闭热点后重试。</div>
+        <h2 data-i18n="aboutTitle">关于与开源</h2>
+        <div class="m3-kv"><span data-i18n="kvRepo">开源仓库</span><strong>https://github.com/qincnd/conAH</strong></div>
+        <div class="m3-kv"><span data-i18n="kvAuthor">作者</span><strong>qincnd (qincnd@qincnd.eu.org)</strong></div>
+        <div class="m3-kv"><span data-i18n="kvLicense">开源协议</span><strong>MIT License</strong></div>
+        <div class="m3-muted m3-sm m3-mt" data-i18n="hotspotHint">提示：若传输文件失败，请检查是否开启个人热点，尝试关闭热点后重试。</div>
       </div>
 
       <div class="m3-card">
-        <h2>设备信息</h2>
-        <div class="m3-kv"><span>当前系统</span><strong id="stMode">-</strong></div>
-        <div id="rowStBle" class="m3-kv"><span>BLE 状态</span><strong id="stBle">-</strong></div>
+        <h2 data-i18n="devInfoTitle">设备信息</h2>
+        <div class="m3-kv"><span data-i18n="kvCurSys">当前系统</span><strong id="stMode">-</strong></div>
+        <div id="rowStBle" class="m3-kv"><span data-i18n="kvBle">BLE 状态</span><strong id="stBle">-</strong></div>
         <div class="m3-kv"><span id="lblStName">设备名称</span><strong id="stName">-</strong></div>
-        <div id="rowStMac" class="m3-kv"><span>p2p0 MAC</span><strong id="stMac">-</strong></div>
-        <div class="m3-kv"><span>局域网 / 热点 IP</span><strong id="stIps">-</strong></div>
-        <div class="m3-kv"><span>同步端口</span><strong id="stPort">-</strong></div>
+        <div id="rowStMac" class="m3-kv"><span data-i18n="kvMac">p2p0 MAC</span><strong id="stMac">-</strong></div>
+        <div class="m3-kv"><span data-i18n="kvIps">局域网 / 热点 IP</span><strong id="stIps">-</strong></div>
+        <div class="m3-kv"><span data-i18n="kvPort">同步端口</span><strong id="stPort">-</strong></div>
       </div>
     </section>
   </main>
@@ -290,28 +299,29 @@
       <span class="m3-nav-pill">
         <svg viewBox="0 0 24 24"><path d="M4 6h18V4H4c-1.1 0-2 .9-2 2v11H0v3h14v-3H4V6zm19 2h-6c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V9c0-.55-.45-1-1-1zm-1 9h-4v-7h4v7z"/></svg>
       </span>
-      <span class="m3-nav-label">设备</span>
+      <span class="m3-nav-label" data-i18n="navDevices">设备</span>
     </button>
     <button class="m3-nav-item" data-tab="pair">
       <span class="m3-nav-pill">
         <svg viewBox="0 0 24 24"><path d="M3 11h8V3H3v8zm2-6h4v4H5V5zm8-2v8h8V3h-8zm6 6h-4V5h4v4zM3 21h8v-8H3v8zm2-6h4v4H5v-4zm13-2h-2v3h-3v2h3v3h2v-3h3v-2h-3z"/></svg>
       </span>
-      <span class="m3-nav-label">配对</span>
+      <span class="m3-nav-label" data-i18n="navPair">配对</span>
     </button>
     <button class="m3-nav-item" data-tab="clip">
       <span class="m3-nav-pill">
         <svg viewBox="0 0 24 24"><path d="M19 2h-4.18C14.4.84 13.3 0 12 0c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16zM8 11h8v2H8zm0 4h5v2H8z"/></svg>
       </span>
-      <span class="m3-nav-label">剪贴板</span>
+      <span class="m3-nav-label" data-i18n="navClip">剪贴板</span>
     </button>
     <button class="m3-nav-item" data-tab="settings">
       <span class="m3-nav-pill">
         <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
       </span>
-      <span class="m3-nav-label">设置</span>
+      <span class="m3-nav-label" data-i18n="navSettings">设置</span>
     </button>
   </nav>
 
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
