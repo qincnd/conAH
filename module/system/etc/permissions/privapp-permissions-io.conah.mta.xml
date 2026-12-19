@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ConAH MTA 伴侣应用作为 systemless priv-app 时的特权权限白名单 -->
+<permissions>
+    <privapp-permissions package="io.conah.mta">
+        <!-- 读取 Wi-Fi Direct p2p0 真实 MAC（MTA 身份） -->
+        <permission name="android.permission.LOCAL_MAC_ADDRESS" />
+        <!-- Android 12+ 蓝牙运行时权限：广播 / 连接 / 扫描 -->
+        <permission name="android.permission.BLUETOOTH_ADVERTISE" />
+        <permission name="android.permission.BLUETOOTH_CONNECT" />
+        <permission name="android.permission.BLUETOOTH_SCAN" />
+        <!-- Android 13+ 附近 Wi-Fi 设备 -->
+        <permission name="android.permission.NEARBY_WIFI_DEVICES" />
+        <!-- Wi-Fi P2P 加入群组需要定位 -->
+        <permission name="android.permission.ACCESS_FINE_LOCATION" />
+        <permission name="android.permission.ACCESS_COARSE_LOCATION" />
+        <!-- 通知 / 前台服务 -->
+        <permission name="android.permission.POST_NOTIFICATIONS" />
+        <permission name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+        <permission name="android.permission.WAKE_LOCK" />
+    </privapp-permissions>
+</permissions>

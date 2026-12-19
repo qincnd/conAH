@@ -1,0 +1,8 @@
+# ConAH MTA - 额外 SELinux 规则
+# 默认不需要任何规则：模块脚本以 root(su) 域运行；伴侣 App 以普通应用域运行，
+# 只使用公开的 Android 框架 API（蓝牙 GATT、Wi-Fi P2P、网络、MediaStore），
+# 不访问 /data/adb 等受限路径（模块通过 App 自己的 files 目录与 Intent extras 传递 MAC/配置）。
+#
+# 如某些定制 ROM 上出现 avc denied（可用 `dmesg | grep avc` 查看），
+# 可按 Magisk 文档在此追加，例如：
+# allow untrusted_app app_data_file file { read write create unlink };

@@ -1,0 +1,68 @@
+name: build
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle 9.6.0
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.6.0"
+
+      - name: Build companion APK (debug signed)
+        working-directory: android
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Pack Magisk/KernelSU module zip
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p dist
+          if [ "$REF_TYPE" = "tag" ]; then
+            VER="${REF_NAME#v}"
+            cp "$APK" "dist/ConAH-v${VER}.apk"
+            python3 tools/pack_module.py --apk "$APK" --version "$VER" --out "dist/ConAH-MTA-v${VER}.zip"
+          else
+            cp "$APK" "dist/ConAH-${REF_NAME}.apk"
+            python3 tools/pack_module.py --apk "$APK" --out "dist/ConAH-MTA-${REF_NAME}.zip"
+          fi
+          ls -l dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ConAH-build-${{ github.ref_name }}
+          path: |
+            dist/*.zip
+            dist/*.apk
+          if-no-files-found: error
+
+      - name: Attach to Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/*.apk
+          generate_release_notes: true

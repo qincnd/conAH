@@ -1,0 +1,22 @@
+# Android build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+
+# Python
+__pycache__/
+*.pyc
+
+# Packaging outputs
+dist/
+tools/.conah_win_state.json
+
+# Misc
+.DS_Store
+*.apk
+*.keystore
+*.jks
+!module/system/priv-app/ConAHMta/.gitkeep

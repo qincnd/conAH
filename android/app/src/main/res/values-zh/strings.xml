@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">互传</string>
+    <string name="tile_subtitle_off">已关闭</string>
+    <string name="tile_subtitle_starting">正在开启…</string>
+    <string name="tile_subtitle_nearby">附近 %1$d 台设备</string>
+    <string name="tile_state_on">已开启，%1$s</string>
+    <string name="notif_channel_name">互传状态</string>
+    <string name="notif_channel_desc">互传后台发现与传输服务</string>
+    <string name="notif_action_stop">停止</string>
+    <string name="share_btn_rescan">重新扫描</string>
+    <string name="share_btn_close">关闭</string>
+    <string name="share_btn_cancel">取消</string>
+    <string name="share_btn_send">发送</string>
+    <string name="share_no_files">未检测到可分享的文件</string>
+    <string name="share_scanning">正在自动搜索附近设备…</string>
+    <string name="share_empty_hint">暂未发现设备\n请确认接收端已开启互传或小米互传</string>
+    <string name="share_found_devices">发现 %1$d 台设备，点击即发送</string>
+    <string name="share_found_scanning">发现 %1$d 台设备，点击即发送（持续扫描中）</string>
+    <string name="share_locating">正在快速定位所选设备…</string>
+    <string name="share_send_one">发送 %1$s</string>
+    <string name="share_send_count">准备发送 %1$d 个文件</string>
+    <string name="share_rssi_near">距离很近 · %1$d dBm</string>
+    <string name="share_rssi_good">信号良好 · %1$d dBm</string>
+    <string name="share_rssi_weak">信号较弱 · %1$d dBm</string>
+    <string name="main_btn_start">开启 / 重启服务</string>
+    <string name="main_btn_stop">停止服务</string>
+    <string name="main_btn_add_tile">添加「互传」快捷磁贴</string>
+    <string name="main_btn_refresh">刷新</string>
+    <string name="main_tile_added">已添加到控制中心</string>
+    <string name="main_tile_exists">控制中心已有该磁贴</string>
+    <string name="main_tile_cancelled">已取消添加</string>
+    <string name="clip_tile_label">共享剪贴板</string>
+    <string name="clip_tile_on">已开启</string>
+    <string name="clip_tile_paired">已配对 %1$d 台</string>
+    <string name="main_btn_add_clip_tile">添加「共享剪贴板」快捷磁贴</string>
+    <string name="share_send_text">发送文本 · %1$s</string>
+    <string name="share_clip_push_badge">剪贴板</string>
+    <string name="share_clip_section">已配对剪贴板设备（秒传）</string>
+    <string name="share_ble_section">附近互传设备</string>
+    <string name="text_share_empty">未检测到可分享的文本</string>
+    <string name="text_share_no_paired">暂无已配对设备\n请在本页或 KernelSU WebUI 中与 Windows / AOSP 配对</string>
+    <string name="text_share_service_off">共享剪贴板服务尚未启动</string>
+    <string name="main_btn_open_mishare">打开系统小米互传</string>
+    <string name="notif_clip_active">共享剪贴板运行中 · 已配对 %1$d 台</string>
+    <string name="notif_clip_paused">共享剪贴板已暂停</string>
+    <string name="hyperos_mode_state">HyperOS 精简模式（文件传输走系统小米互传）</string>
+
+    <!-- M3 底部导航栏 -->
+    <string name="nav_home">首页</string>
+    <string name="nav_pair_clip">配对与剪贴板</string>
+    <string name="nav_logs">运行日志</string>
+    <string name="nav_settings">设置</string>
+
+    <!-- Tab 1: 首页 -->
+    <string name="home_service_on">服务运行中</string>
+    <string name="home_service_off">服务已停止</string>
+    <string name="home_mode_hyperos">HyperOS 精简</string>
+    <string name="home_mode_aosp">AOSP 完整</string>
+    <string name="home_auth_card_title">后台剪贴板授权</string>
+    <string name="home_auth_active">已通过 %1$s 授权运行 (UID %2$d)</string>
+    <string name="home_auth_inactive">尚未授权后台监听</string>
+    <string name="home_auth_inactive_desc">通过 Shizuku、Root 或 ADB 授权后，即可自动监听并双向同步文本与图片剪贴板。</string>
+    <string name="home_device_info_title">设备信息</string>
+    <string name="home_label_device_name">设备名称</string>
+    <string name="home_label_rom">运行模式</string>
+    <string name="home_label_ip">局域网 / 热点 IP</string>
+    <string name="home_label_port">同步端口</string>
+    <string name="home_label_mac">p2p0 MAC</string>
+    <string name="home_label_paired">已配对设备</string>
+    <string name="home_label_nearby">附近互传设备</string>
+    <string name="home_label_fileshare">文件互传</string>
+    <string name="home_fileshare_mishare">已交由系统「小米互传」</string>
+    <string name="home_ip_none">未连接 Wi-Fi / 热点</string>
+    <string name="home_nearby_none">暂无</string>
+
+    <!-- Tab 2: 配对与剪贴板 -->
+    <string name="clip_toggle_title">共享剪贴板（文本 + 图片）</string>
+    <string name="clip_toggle_desc">与已配对的 Windows / AOSP / HyperOS 设备实时双向同步</string>
+    <string name="pair_code_title">本机 6 位配对码</string>
+    <string name="pair_code_expires">剩余有效时间：%1$s</string>
+    <string name="pair_code_expired">已过期，请刷新</string>
+    <string name="pair_code_refresh">刷新配对码</string>
+    <string name="pair_code_copy">复制配对串</string>
+    <string name="pair_paired_title">已配对设备</string>
+    <string name="pair_paired_empty">暂无已配对设备，可在下方扫描局域网或输入 IP 与配对码添加。</string>
+    <string name="pair_lan_title">局域网自动发现</string>
+    <string name="pair_lan_scan">扫描</string>
+    <string name="pair_lan_empty">暂未在当前 Wi-Fi / 热点下发现其他 ConAH 设备。</string>
+    <string name="pair_lan_fill">填入</string>
+    <string name="pair_manual_title">主动连接配对</string>
+    <string name="pair_hint_ip">对方 IP 地址（如 10.163.73.46）</string>
+    <string name="pair_hint_port">端口</string>
+    <string name="pair_hint_code">6 位配对码</string>
+    <string name="pair_btn_connect">发起配对</string>
+    <string name="pair_btn_delete">删除</string>
+    <string name="pair_btn_send_clip">发剪贴板</string>
+    <string name="clip_quick_send_title">快捷推送文本</string>
+    <string name="clip_quick_send_hint">输入要推送到已配对设备剪贴板的文本…</string>
+    <string name="clip_quick_send_btn">推送至全部已配对设备</string>
+    <string name="clip_last_none">最近同步：暂无</string>
+    <string name="clip_last_fmt">最近同步：%1$s（%2$s）</string>
+
+    <!-- Tab 3: 运行日志 -->
+    <string name="logs_title">运行日志</string>
+    <string name="logs_copy">复制日志</string>
+    <string name="logs_clear">清空</string>
+    <string name="logs_empty">（暂无日志）</string>
+
+    <!-- Tab 4: 设置 -->
+    <string name="settings_auth_title">授权方式</string>
+    <string name="settings_auth_auto">自动</string>
+    <string name="settings_auth_root">Root</string>
+    <string name="settings_auth_shizuku">Shizuku</string>
+    <string name="settings_auth_adb">ADB</string>
+    <string name="settings_shizuku_not_installed">未安装</string>
+    <string name="settings_shizuku_not_running">已安装 · 未启动</string>
+    <string name="settings_shizuku_granted">已授权 (UID %1$d)</string>
+    <string name="settings_shizuku_need_perm">运行中 · 点击授权</string>
+    <string name="settings_root_avail">可用</string>
+    <string name="settings_root_none">未检测到</string>
+    <string name="settings_btn_shizuku">Shizuku 授权并启动</string>
+    <string name="settings_btn_root">Root 启动守护</string>
+    <string name="settings_btn_copy_adb">复制 ADB 命令</string>
+    <string name="settings_tiles_title">控制中心与系统入口</string>
+    <string name="settings_behavior_title">行为与显示</string>
+    <string name="settings_autostart_title">开机自动唤醒</string>
+    <string name="settings_autostart_desc">重启后自动拉起后台服务与剪贴板守护</string>
+    <string name="settings_hide_icon_title">隐藏桌面图标</string>
+    <string name="settings_hide_icon_desc">隐藏后仍可长按控制中心磁贴或从 KSU WebUI 打开</string>
+    <string name="settings_auto_accept_title">自动接收文件</string>
+    <string name="settings_auto_accept_desc">收到 MTA 文件请求时自动接收并保存到 Download/ConAH</string>
+
+    <!-- 提示文案 -->
+    <string name="toast_copied">已复制到剪贴板</string>
+    <string name="toast_shizuku_missing">未检测到 Shizuku，请先安装</string>
+    <string name="toast_shizuku_stopped">Shizuku 服务未运行，请先启动</string>
+    <string name="toast_shizuku_started">已通过 Shizuku 启动剪贴板守护</string>
+    <string name="toast_shizuku_failed">Shizuku 启动失败</string>
+    <string name="toast_shizuku_prompt">请在弹窗中允许 Shizuku 授权</string>
+    <string name="toast_root_started">已通过 Root 启动剪贴板守护</string>
+    <string name="toast_root_failed">未获得 Root 权限或启动失败</string>
+    <string name="toast_adb_copied">已复制 ADB 命令，请在电脑终端执行</string>
+    <string name="toast_lan_scanning">已广播局域网探测包…</string>
+    <string name="toast_pair_need_fields">请输入对方 IP 与 6 位配对码</string>
+    <string name="toast_pair_ok">已成功配对：%1$s</string>
+    <string name="toast_pair_fail">配对失败：%1$s</string>
+    <string name="toast_clip_sent">已推送给 %1$d 台设备</string>
+    <string name="toast_clip_empty">请输入要发送的文本</string>
+    <string name="toast_logs_cleared">日志已清空</string>
+    <string name="toast_service_not_running">请先开启后台服务</string>
+    <string name="toast_filled_peer">已填入 %1$s (%2$s:%3$d)</string>
+</resources>
