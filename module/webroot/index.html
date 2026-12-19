@@ -148,23 +148,26 @@
           <h2 data-i18n="authCardTitle">授权与剪贴板守护</h2>
           <span id="authStatusPill" class="m3-status-pill" data-i18n="detecting">检测中</span>
         </div>
+        <div id="authModuleNotice" class="m3-muted m3-sm hidden"></div>
         <div class="m3-kv"><span data-i18n="kvDaemon">守护进程</span><strong id="stDaemon">-</strong></div>
-        <div class="m3-kv"><span data-i18n="kvShizuku">Shizuku</span><strong id="stShizuku">-</strong></div>
-        <div class="m3-kv"><span data-i18n="kvRoot">Root 环境</span><strong id="stRoot">-</strong></div>
+        <div id="authManualArea">
+          <div class="m3-kv"><span data-i18n="kvShizuku">Shizuku</span><strong id="stShizuku">-</strong></div>
+          <div class="m3-kv"><span data-i18n="kvRoot">Root 环境</span><strong id="stRoot">-</strong></div>
 
-        <label class="m3-seg-label" data-i18n="lblAuthMode">首选授权方式（AUTH_MODE）</label>
-        <div class="m3-segmented" id="segAuthMode">
-          <button type="button" data-val="auto" data-i18n="segAuto">自动</button>
-          <button type="button" data-val="root">Root</button>
-          <button type="button" data-val="shizuku">Shizuku</button>
-          <button type="button" data-val="adb">ADB</button>
-        </div>
+          <label class="m3-seg-label" data-i18n="lblAuthMode">首选授权方式（AUTH_MODE）</label>
+          <div class="m3-segmented" id="segAuthMode">
+            <button type="button" data-val="auto" data-i18n="segAuto">自动</button>
+            <button type="button" data-val="root">Root</button>
+            <button type="button" data-val="shizuku">Shizuku</button>
+            <button type="button" data-val="adb">ADB</button>
+          </div>
 
-        <div class="m3-btn-row m3-mt">
-          <button id="btnStartDaemon" class="m3-btn m3-btn-filled" data-i18n="btnStartDaemon">启动剪贴板守护</button>
-          <button id="btnCopyAdb" class="m3-btn m3-btn-tonal" data-i18n="btnCopyAdb">复制 ADB 命令</button>
+          <div class="m3-btn-row m3-mt">
+            <button id="btnStartDaemon" class="m3-btn m3-btn-filled" data-i18n="btnStartDaemon">启动剪贴板守护</button>
+            <button id="btnCopyAdb" class="m3-btn m3-btn-tonal" data-i18n="btnCopyAdb">复制 ADB 命令</button>
+          </div>
+          <pre id="adbCmdBox" class="m3-adb-box">adb shell ...</pre>
         </div>
-        <pre id="adbCmdBox" class="m3-adb-box">adb shell ...</pre>
       </div>
 
       <div class="m3-card">

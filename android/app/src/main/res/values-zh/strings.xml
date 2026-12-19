@@ -180,4 +180,6 @@
     <string name="settings_about_meta">作者：qincnd (qincnd@qincnd.eu.org) · MIT 开源协议</string>
     <string name="share_fail_hotspot_hint">%1$s：无法传输文件，如已开启个人热点，请关闭热点后重试</string>
     <string name="recv_fail_hotspot_hint">接收失败，如已开启个人热点请关闭热点后重试</string>
+    <string name="auth_module_running_fmt">正在以 %1$s 运行</string>
+    <string name="auth_module_managed_desc">当前由模块托管运行，后台剪贴板授权已自动通过 %1$s 接管，无需手动选择授权方式。</string>
 </resources>

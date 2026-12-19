@@ -180,4 +180,6 @@
     <string name="settings_about_meta">Author: qincnd (qincnd@qincnd.eu.org) · MIT License</string>
     <string name="share_fail_hotspot_hint">%1$s: Transfer failed. If Personal Hotspot is on, please turn it off and try again.</string>
     <string name="recv_fail_hotspot_hint">Transfer failed — if Personal Hotspot is on, turn it off and retry</string>
+    <string name="auth_module_running_fmt">Running via %1$s</string>
+    <string name="auth_module_managed_desc">Running as a system module. Background clipboard authorization is automatically managed via %1$s.</string>
 </resources>

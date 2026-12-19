@@ -363,6 +363,30 @@ conah_service_running() {
     dumpsys activity services --user 0 "$CONAH_PKG" 2>/dev/null | grep -q "MtaForegroundService"
 }
 
+conah_root_framework() {
+    if [ "${KSU:-}" = "true" ] || [ -d /data/adb/ksu ] || [ -x /data/adb/ksud ]; then
+        printf 'KernelSU'
+        return 0
+    fi
+    if [ -d /data/adb/magisk ] || command -v magisk >/dev/null 2>&1; then
+        printf 'Magisk SU'
+        return 0
+    fi
+    printf 'Root SU'
+}
+
+conah_sync_notif_visibility() {
+    conah_load_conf
+    uid=$(conah_app_uid)
+    [ -n "$uid" ] || return 0
+    key="0|${CONAH_PKG}|49313|null|${uid}"
+    if [ "$SHOW_NOTIF" = "true" ]; then
+        cmd notification unsnooze "$key" >/dev/null 2>&1
+    else
+        (sleep 1; cmd notification snooze --for 604800000 "$key" >/dev/null 2>&1) &
+    fi
+}
+
 # conah_start_service <mac> [force]
 # force: 即使已在运行也再发一次 start（onStartCommand 会更新配置）
 conah_start_service() {
@@ -383,12 +407,15 @@ conah_start_service() {
         eff_mode=aosp
         eff_fs=true
     fi
+    rf=$(conah_root_framework)
     out=$(am start-foreground-service --user 0 \
         -n "$CONAH_SERVICE" \
         --es mac "$mac" \
         --es device_name "$DEVICE_NAME" \
         --es os_mode "$eff_mode" \
         --es auth_mode "$AUTH_MODE" \
+        --es root_framework "$rf" \
+        --ez module_mode true \
         --ez file_share "$eff_fs" \
         --ez auto_start "$AUTO_START" \
         --ez hide_icon "$HIDE_ICON" \
@@ -399,6 +426,7 @@ conah_start_service() {
         --ei share_timeout_min "$SHARE_TIMEOUT_MIN" \
         --ei sync_port "$SYNC_PORT" 2>&1)
     conah_log "am start-foreground-service ($eff_mode): $(printf '%s' "$out" | tr '\n' ' ' | cut -c1-200)"
+    conah_sync_notif_visibility
     return 0
 }
 

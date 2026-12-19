@@ -85,6 +85,8 @@ class MainActivity : Activity() {
     // Tab 3: Settings
     private val authSegButtons = LinkedHashMap<String, TextView>()
     private val timeoutSegButtons = LinkedHashMap<Int, TextView>()
+    private lateinit var authModuleBanner: TextView
+    private lateinit var authManualBox: LinearLayout
     private lateinit var stDaemonView: TextView
     private lateinit var stShizukuView: TextView
     private lateinit var stRootView: TextView
@@ -663,6 +665,24 @@ class MainActivity : Activity() {
         // Authorization Mode Card
         val authCard = theme.card()
         authCard.addView(sectionTitle(getString(R.string.settings_auth_title)))
+
+        authModuleBanner = TextView(this).apply {
+            textSize = 13f
+            setTextColor(theme.onTertiaryContainer)
+            background = theme.roundedBg(theme.tertiaryContainer, 14)
+            setPadding(theme.dp(14), theme.dp(12), theme.dp(14), theme.dp(12))
+            visibility = View.GONE
+        }
+        authCard.addView(
+            authModuleBanner,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = theme.dp(10)
+            }
+        )
+
+        stDaemonView = addKvRow(authCard, getString(R.string.home_auth_card_title), "-")
+
+        authManualBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val segBox = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             background = theme.roundedBg(theme.surfaceContainerLow, 999, theme.outlineVariant, 1)
@@ -692,11 +712,10 @@ class MainActivity : Activity() {
             segBox.addView(tv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             authSegButtons[key] = tv
         }
-        authCard.addView(segBox, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = theme.dp(12) })
+        authManualBox.addView(segBox, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = theme.dp(10); bottomMargin = theme.dp(10) })
 
-        stDaemonView = addKvRow(authCard, getString(R.string.home_auth_card_title), "-")
-        stShizukuView = addKvRow(authCard, "Shizuku", "-")
-        stRootView = addKvRow(authCard, "Root", "-")
+        stShizukuView = addKvRow(authManualBox, "Shizuku", "-")
+        stRootView = addKvRow(authManualBox, "Root", "-")
 
         val btnShizuku = theme.pillButton(getString(R.string.settings_btn_shizuku), filled = true) { triggerShizukuAuth() }
         val btnRow2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -713,9 +732,10 @@ class MainActivity : Activity() {
             background = theme.roundedBg(theme.surfaceContainerLow, 12)
             setPadding(theme.dp(10), theme.dp(8), theme.dp(10), theme.dp(8))
         }
-        authCard.addView(btnShizuku, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = theme.dp(12) })
-        authCard.addView(btnRow2, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = theme.dp(8) })
-        authCard.addView(adbCmdView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = theme.dp(10) })
+        authManualBox.addView(btnShizuku, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = theme.dp(12) })
+        authManualBox.addView(btnRow2, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = theme.dp(8) })
+        authManualBox.addView(adbCmdView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = theme.dp(10) })
+        authCard.addView(authManualBox)
         col.addView(authCard, cardLp(0))
 
         // Quick Settings & System Card
@@ -915,7 +935,14 @@ class MainActivity : Activity() {
                 heroStatusSub.visibility = View.GONE
             }
 
-            if (daemonAlive && srv != null) {
+            val isModule = SystemEnv.isModuleMode(this)
+            val rfLabel = SystemEnv.rootFrameworkLabel(this)
+            if (isModule) {
+                heroAuthPill.text = getString(R.string.auth_module_running_fmt, rfLabel)
+                heroAuthPill.background = theme.roundedBg(theme.tertiaryContainer, 999)
+                heroAuthPill.setTextColor(theme.onTertiaryContainer)
+                authBannerCard.visibility = View.GONE
+            } else if (daemonAlive && srv != null) {
                 heroAuthPill.text = getString(R.string.home_auth_active, srv.daemonSourceLabel().uppercase(), srv.daemonUidValue())
                 heroAuthPill.background = theme.roundedBg(theme.tertiaryContainer, 999)
                 heroAuthPill.setTextColor(theme.onTertiaryContainer)
@@ -978,13 +1005,23 @@ class MainActivity : Activity() {
             logTextView.text = if (logContent.isBlank()) getString(R.string.logs_empty) else logContent
 
             // Tab 3: Settings
-            val curAuth = SystemEnv.getAuthMode(this)
-            for ((k, btn) in authSegButtons) {
-                val active = k == curAuth
-                btn.background = if (active) theme.roundedBg(theme.secondaryContainer, 999) else null
-                btn.setTextColor(if (active) theme.onSecondaryContainer else theme.onSurfaceVariant)
+            if (isModule) {
+                authModuleBanner.visibility = View.VISIBLE
+                authModuleBanner.text = getString(R.string.auth_module_managed_desc, rfLabel)
+                authManualBox.visibility = View.GONE
+            } else {
+                authModuleBanner.visibility = View.GONE
+                authManualBox.visibility = View.VISIBLE
+                val curAuth = SystemEnv.getAuthMode(this)
+                for ((k, btn) in authSegButtons) {
+                    val active = k == curAuth
+                    btn.background = if (active) theme.roundedBg(theme.secondaryContainer, 999) else null
+                    btn.setTextColor(if (active) theme.onSecondaryContainer else theme.onSurfaceVariant)
+                }
             }
-            stDaemonView.text = if (daemonAlive && srv != null) {
+            stDaemonView.text = if (isModule) {
+                getString(R.string.auth_module_running_fmt, rfLabel)
+            } else if (daemonAlive && srv != null) {
                 getString(R.string.home_auth_active, srv.daemonSourceLabel().uppercase(), srv.daemonUidValue())
             } else {
                 getString(R.string.home_auth_inactive)

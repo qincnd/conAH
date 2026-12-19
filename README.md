@@ -1,6 +1,7 @@
 # ConAH — HyperOS ↔ AOSP ↔ Windows 互传与共享剪贴板桥
 
-[![Version](https://img.shields.io/badge/version-v0.4.2-blue)](#)
+**中文** | [English](README_EN.md)
+
 [![Android](https://img.shields.io/badge/Android-12%20~%2017-green)](#)
 [![Zero Deps](https://img.shields.io/badge/dependencies-zero%20third--party-orange)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -21,7 +22,7 @@
 
 | HyperOS 4.0 首页（Shizuku 授权） | HyperOS 4.0 配对与蓝牙离线同步 | AOSP 15 设置与关于（Monet 取色） | AOSP 15 KernelSU WebUI |
 | :---: | :---: | :---: | :---: |
-| <img src="assets/demo-hyperos-home.png" width="210" /> | <img src="assets/demo-hyperos-clip.png" width="210" /> | <img src="assets/demo-aosp-settings.png" width="210" /> | <img src="assets/demo-aosp-webui.png" width="210" /> |
+| <img src="assets/zh/demo-hyperos-home.png" width="210" /> | <img src="assets/zh/demo-hyperos-clip.png" width="210" /> | <img src="assets/zh/demo-aosp-settings.png" width="210" /> | <img src="assets/zh/demo-aosp-webui.png" width="210" /> |
 
 ---
 
@@ -96,12 +97,12 @@ ConAH/
 前往 [Releases](https://github.com/qincnd/conAH/releases) 下载最新构建包：
 
 ### 方式一：Magisk / KernelSU 模块（推荐，AOSP & 已 Root 设备）
-1. 下载 `ConAH-MTA-v0.4.1.zip`，在 **Magisk** 或 **KernelSU** 管理器中刷入并重启。
+1. 下载 `ConAH-MTA-vXXX.zip`，在 **Magisk** 或 **KernelSU** 管理器中刷入并重启。
 2. 开机后模块会自动安装/挂载伴侣 App、授予权限、拉起后台剪贴板守护进程，并在 Root 模式下按配置隐藏桌面图标。
-3. 在 **KernelSU Manager → 模块 → WebUI** 打开管理面板，可一键管理配对设备、剪贴板开关、授权方式、桌面图标显隐与开机自启。
+3. 在 **KernelSU Manager → 模块 → WebUI** 打开管理面板，可一键管理配对设备、剪贴板开关、授权方式、桌面图标显隐、自动关闭时长与开机自启。
 
 ### 方式二：独立 APK（推荐，未 Root 的 HyperOS / MIUI 设备）
-1. 下载并安装 `ConAH-v0.4.1.apk`。
+1. 下载并安装 `ConAH-vXXX.apk`。
 2. 应用会自动识别 HyperOS 并进入精简模式（仅保留配对与共享剪贴板，文件分享继续使用系统小米互传）。
 3. 后台剪贴板读取授权（三选一）：
    - **Shizuku（推荐）**：启动 Shizuku 后，在 ConAH 首页点击 **Shizuku** 并允许授权，即自动拉起 `ClipDaemon (UID 2000)`；
@@ -132,8 +133,7 @@ gradle :app:assembleDebug --no-daemon
 cd ..
 python3 tools/pack_module.py \
   --apk android/app/build/outputs/apk/debug/app-debug.apk \
-  --version 0.4.1 \
-  --out dist/ConAH-MTA-v0.4.1.zip
+  --out dist/ConAH-MTA-vXXX.zip
 ```
 
 ---
@@ -160,7 +160,7 @@ python3 tools/pack_module.py \
 
 ## 技术文档与开源协议
 
-- 核心技术架构与协议说明：[TECHNICAL.md](TECHNICAL.md)
+- 核心技术架构与协议说明：[TECHNICAL.md](TECHNICAL.md)（[English](TECHNICAL_EN.md)）
 - 协议参考：CatShare / HandySend / mtapy / RikkaApps Shizuku-API
 - 作者：`qincnd`（`qincnd@qincnd.eu.org`）
 - 开源协议：本项目采用 [MIT License](LICENSE) 开源。

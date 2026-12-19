@@ -164,6 +164,12 @@ class MtaForegroundService : Service() {
         ConahTileService.requestRefresh(this)
     }
 
+    private val shizukuListener: () -> Unit = {
+        if (!stopped && ShizukuHelper.isAlive() && ShizukuHelper.isPermissionGranted()) {
+            syncNotificationVisibility()
+        }
+    }
+
     private val systemStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (stopped) return
@@ -194,6 +200,7 @@ class MtaForegroundService : Service() {
     override fun onCreate() {
         super.onCreate()
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        ShizukuHelper.addListener(shizukuListener)
         createChannel()
         NearbyScanner.addListener(nearbyListener)
         val filter = IntentFilter().apply {
@@ -264,6 +271,12 @@ class MtaForegroundService : Service() {
             if (intent.hasExtra(SystemEnv.KEY_AUTO_START)) {
                 ed.putBoolean(SystemEnv.KEY_AUTO_START, intent.getBooleanExtra(SystemEnv.KEY_AUTO_START, true))
             }
+            if (intent.hasExtra(SystemEnv.KEY_MODULE_MODE)) {
+                ed.putBoolean(SystemEnv.KEY_MODULE_MODE, intent.getBooleanExtra(SystemEnv.KEY_MODULE_MODE, false))
+            }
+            if (intent.hasExtra(SystemEnv.KEY_ROOT_FRAMEWORK)) {
+                ed.putString(SystemEnv.KEY_ROOT_FRAMEWORK, intent.getStringExtra(SystemEnv.KEY_ROOT_FRAMEWORK) ?: "")
+            }
             if (intent.hasExtra(KEY_SHARE_TIMEOUT_MIN)) {
                 ed.putInt(KEY_SHARE_TIMEOUT_MIN, intent.getIntExtra(KEY_SHARE_TIMEOUT_MIN, 10))
             }
@@ -318,6 +331,7 @@ class MtaForegroundService : Service() {
         isRunning = false
         mainHandler.removeCallbacks(shareTimeoutRunnable)
         NearbyScanner.removeListener(nearbyListener)
+        ShizukuHelper.removeListener(shizukuListener)
         runCatching { unregisterReceiver(systemStateReceiver) }
         runCatching { nearbyScanner?.stopAndClear() }
         nearbyScanner = null
@@ -412,7 +426,7 @@ class MtaForegroundService : Service() {
         val isHyper = SystemEnv.isHyperOsMode(this)
         val showVisible = isShowNotifEnabled(this)
         val channelId = if (showVisible) NOTIF_CHANNEL else NOTIF_CHANNEL_SILENT
-        return Notification.Builder(this, channelId)
+        val builder = Notification.Builder(this, channelId)
             .setSmallIcon(if (isHyper) R.drawable.ic_tile_clip else R.drawable.ic_tile_conah)
             .setContentTitle(getString(if (isHyper) R.string.clip_tile_label else R.string.app_name))
             .setContentText(text)
@@ -420,19 +434,49 @@ class MtaForegroundService : Service() {
             .setOngoing(showVisible)
             .setVisibility(if (showVisible) Notification.VISIBILITY_PUBLIC else Notification.VISIBILITY_SECRET)
             .addAction(Notification.Action.Builder(null, getString(R.string.notif_action_stop), stopPi).build())
-            .build()
+        if (!showVisible && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_DEFERRED)
+        }
+        return builder.build()
+    }
+
+    private fun syncNotificationVisibility() {
+        val showVisible = isShowNotifEnabled(this)
+        val uid = android.os.Process.myUid()
+        val key = "0|$packageName|$NOTIF_ID|null|$uid"
+        val cmd = if (showVisible) {
+            "cmd notification unsnooze '$key' >/dev/null 2>&1"
+        } else {
+            // 仅静默隐藏前台服务常驻通知 (49313)，不影响蓝牙靠近配对请求通知 (49000+)
+            "sleep 0.4; cmd notification snooze --for 604800000 '$key' >/dev/null 2>&1"
+        }
+        worker.execute {
+            runCatching {
+                when {
+                    ShizukuHelper.isAlive() && ShizukuHelper.isPermissionGranted() -> {
+                        ShizukuHelper.execDetached(cmd)
+                    }
+                    ClipDaemonLauncher.hasRootBinary() -> {
+                        Runtime.getRuntime().exec(arrayOf("su", "-c", cmd)).waitFor()
+                    }
+                }
+            }
+        }
     }
 
     private fun startForegroundCompat() {
         val n = buildNotification(localizedState(lastState))
         startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        syncNotificationVisibility()
     }
 
     private fun setState(text: String) {
         lastState = text
         prefs.edit().putString(KEY_STATUS, text).apply()
-        runCatching {
-            getSystemService(NotificationManager::class.java).notify(NOTIF_ID, buildNotification(localizedState(text)))
+        if (isShowNotifEnabled(this)) {
+            runCatching {
+                getSystemService(NotificationManager::class.java).notify(NOTIF_ID, buildNotification(localizedState(text)))
+            }
         }
         ConahTileService.requestRefresh(this)
     }

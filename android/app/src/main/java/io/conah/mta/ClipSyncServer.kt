@@ -714,6 +714,8 @@ class ClipSyncServer(
                         .put("fileShareEnabled", SystemEnv.isFileShareEnabled(context))
                         .put("hasMiShare", SystemEnv.hasMiShareApp(context))
                         .put("authMode", SystemEnv.getAuthMode(context))
+                        .put("moduleMode", SystemEnv.isModuleMode(context))
+                        .put("rootFramework", SystemEnv.rootFrameworkLabel(context))
                         .put("hideIcon", SystemEnv.isHideIconEnabled(context))
                         .put("autoStart", SystemEnv.isAutoStartEnabled(context))
                         .put("daemonAlive", isDaemonAlive())

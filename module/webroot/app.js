@@ -167,9 +167,23 @@
     $("stIps").textContent = ips.length ? ips.join(", ") : t("ipNone");
     $("stPort").textContent = String(state.syncPort || DEFAULT_PORT);
 
-    // 授权与守护状态
+    // 授权与守护状态（模块模式下隐藏授权选择，仅显示当前 KernelSU / Magisk SU 运行状态）
+    const isModule = state.moduleMode !== false;
+    const rfLabel = state.rootFramework || "KernelSU / Magisk SU";
     const authPill = $("authStatusPill");
-    if (state.daemonAlive) {
+    const authModuleNotice = $("authModuleNotice");
+    const authManualArea = $("authManualArea");
+    if (authModuleNotice) {
+      authModuleNotice.classList.toggle("hidden", !isModule);
+      authModuleNotice.textContent = t("authModuleNotice", rfLabel);
+    }
+    if (authManualArea) {
+      authManualArea.classList.toggle("hidden", isModule);
+    }
+    if (isModule) {
+      authPill.textContent = t("authModuleRunning", rfLabel);
+      authPill.className = "m3-status-pill ok";
+    } else if (state.daemonAlive) {
       authPill.textContent = t("authRunning", state.daemonSource || "root");
       authPill.className = "m3-status-pill ok";
     } else {
@@ -177,7 +191,7 @@
       authPill.className = "m3-status-pill warn";
     }
     $("stDaemon").textContent = state.daemonAlive
-      ? `PID ${state.daemonPid || "-"} · UID ${state.daemonUid ?? "-"} (${state.daemonSource || "-"})`
+      ? (isModule ? `${t("authModuleRunning", rfLabel)} (PID ${state.daemonPid || "-"})` : `PID ${state.daemonPid || "-"} · UID ${state.daemonUid ?? "-"} (${state.daemonSource || "-"})`)
       : t("daemonNoBeat");
     $("stShizuku").textContent = !state.shizukuInstalled
       ? t("shizukuNone")

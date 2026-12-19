@@ -33,6 +33,8 @@ object SystemEnv {
 
     const val KEY_HIDE_ICON = "hide_icon"
     const val KEY_AUTO_START = "auto_start"
+    const val KEY_MODULE_MODE = "module_mode"
+    const val KEY_ROOT_FRAMEWORK = "root_framework"
 
     const val MISHARE_PKG = "com.miui.mishare.connectivity"
     const val MISHARE_SETTINGS_ACTION = "com.miui.mishare.action.MiShareSettings"
@@ -120,6 +122,16 @@ object SystemEnv {
     fun isAutoStartEnabled(context: Context): Boolean =
         context.getSharedPreferences(MtaForegroundService.PREFS, Context.MODE_PRIVATE)
             .getBoolean(KEY_AUTO_START, true)
+
+    fun isModuleMode(context: Context): Boolean =
+        context.getSharedPreferences(MtaForegroundService.PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_MODULE_MODE, false)
+
+    fun rootFrameworkLabel(context: Context): String {
+        val raw = context.getSharedPreferences(MtaForegroundService.PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_ROOT_FRAMEWORK, null)?.trim().orEmpty()
+        return if (raw.isNotEmpty()) raw else "KernelSU / Magisk SU"
+    }
 
     /**
      * 按当前模式同步启用/隐藏相关 Android 组件：
