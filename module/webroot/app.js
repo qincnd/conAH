@@ -346,8 +346,12 @@
       if (map.SYNC_PORT) syncPort = parseInt(map.SYNC_PORT, 10) || DEFAULT_PORT;
       if (map.OS_MODE) selectedOsMode = map.OS_MODE.toLowerCase();
       if (map.AUTH_MODE) selectedAuthMode = map.AUTH_MODE.toLowerCase();
+      if (map.PROXIMITY_PAIR !== undefined && $("cfgProxPair")) $("cfgProxPair").checked = map.PROXIMITY_PAIR !== "false";
+      if (map.SHOW_NOTIF !== undefined && $("cfgShowNotif")) $("cfgShowNotif").checked = map.SHOW_NOTIF === "true";
+      if (map.SHARE_TIMEOUT_MIN !== undefined) selectedShareTimeout = String(map.SHARE_TIMEOUT_MIN);
       setSegmented("segOsMode", selectedOsMode);
       setSegmented("segAuthMode", selectedAuthMode);
+      setSegmented("segShareTimeout", selectedShareTimeout);
     } catch (_) {}
   }
 
@@ -373,8 +377,10 @@
     });
   });
 
+  let selectedShareTimeout = "10";
   bindSegmented("segOsMode", (val) => { selectedOsMode = val; });
   bindSegmented("segAuthMode", (val) => { selectedAuthMode = val; });
+  bindSegmented("segShareTimeout", (val) => { selectedShareTimeout = val; });
 
   $("btnRefresh").addEventListener("click", refresh);
   $("btnReloadLogs").addEventListener("click", refresh);
@@ -466,6 +472,8 @@
     const portVal = Math.min(65535, Math.max(1024, parseInt($("cfgPort").value, 10) || DEFAULT_PORT));
     const autoAccept = $("cfgAutoAccept").checked ? "true" : "false";
     const clipSync = $("cfgClipSync").checked ? "true" : "false";
+    const proxPair = $("cfgProxPair") ? ($("cfgProxPair").checked ? "true" : "false") : "true";
+    const showNotif = $("cfgShowNotif") ? ($("cfgShowNotif").checked ? "true" : "false") : "false";
     const hideIcon = $("cfgHideIcon").checked ? "true" : "false";
     const autoStart = $("cfgAutoStart").checked ? "true" : "false";
     const conf = [
@@ -477,6 +485,9 @@
       `DEVICE_NAME=${name}`,
       `AUTO_ACCEPT=${autoAccept}`,
       `CLIP_SYNC=${clipSync}`,
+      `PROXIMITY_PAIR=${proxPair}`,
+      `SHOW_NOTIF=${showNotif}`,
+      `SHARE_TIMEOUT_MIN=${selectedShareTimeout}`,
       `SYNC_PORT=${portVal}`,
       "WATCHDOG_INTERVAL=30",
       ""

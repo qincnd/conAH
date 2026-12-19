@@ -166,4 +166,18 @@
     <string name="ble_status_paired">Paired</string>
     <string name="settings_prox_pair_title">Nearby Bluetooth auto-pair</string>
     <string name="settings_prox_pair_desc">Detect close ConAH devices via BLE and prompt to pair (also syncs short text offline)</string>
+    <string name="notif_channel_silent_name">Background Service (Silent)</string>
+    <string name="settings_show_notif_title">Show persistent status notification</string>
+    <string name="settings_show_notif_desc">Off by default (minimized silently without status bar icon)</string>
+    <string name="settings_share_timeout_title">Auto-off file share timeout</string>
+    <string name="settings_share_timeout_desc">Automatically turn off nearby file sharing after inactivity (default 10 min)</string>
+    <string name="timeout_5m">5 min</string>
+    <string name="timeout_10m">10 min</string>
+    <string name="timeout_30m">30 min</string>
+    <string name="timeout_never">Never</string>
+    <string name="settings_about_title">About &amp; Open Source</string>
+    <string name="settings_about_repo">Open GitHub Repository</string>
+    <string name="settings_about_meta">Author: qincnd (qincnd@qincnd.eu.org) · MIT License</string>
+    <string name="share_fail_hotspot_hint">%1$s: Transfer failed. If Personal Hotspot is on, please turn it off and try again.</string>
+    <string name="recv_fail_hotspot_hint">Transfer failed — if Personal Hotspot is on, turn it off and retry</string>
 </resources>

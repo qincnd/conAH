@@ -166,4 +166,18 @@
     <string name="ble_status_paired">已配对</string>
     <string name="settings_prox_pair_title">蓝牙靠近自动配对</string>
     <string name="settings_prox_pair_desc">物理靠近时自动发现附近 ConAH 设备并弹窗确认配对，离线时可蓝牙同步短文本</string>
+    <string name="notif_channel_silent_name">后台服务（静默隐藏）</string>
+    <string name="settings_show_notif_title">显示通知栏常驻通知</string>
+    <string name="settings_show_notif_desc">默认关闭（静默折叠，不在状态栏显示常驻图标）</string>
+    <string name="settings_share_timeout_title">互传自动关闭时长</string>
+    <string name="settings_share_timeout_desc">开启互传后无传输自动关闭，默认 10 分钟</string>
+    <string name="timeout_5m">5 分钟</string>
+    <string name="timeout_10m">10 分钟</string>
+    <string name="timeout_30m">30 分钟</string>
+    <string name="timeout_never">永不</string>
+    <string name="settings_about_title">关于与开源</string>
+    <string name="settings_about_repo">打开 GitHub 开源仓库</string>
+    <string name="settings_about_meta">作者：qincnd (qincnd@qincnd.eu.org) · MIT 开源协议</string>
+    <string name="share_fail_hotspot_hint">%1$s：无法传输文件，如已开启个人热点，请关闭热点后重试</string>
+    <string name="recv_fail_hotspot_hint">接收失败，如已开启个人热点请关闭热点后重试</string>
 </resources>

@@ -684,8 +684,8 @@ class ShareActivity : Activity() {
                 btnClose.text = getString(R.string.share_btn_close)
                 if (ok) {
                     statusView.text = "已发送至 ${target.name}"
-                } else if (!statusView.text.contains("失败") && !statusView.text.contains("热点") && !statusView.text.contains("拒绝")) {
-                    statusView.text = "${target.name}：发送未完成（可点「重新扫描」重试）"
+                } else {
+                    statusView.text = getString(R.string.share_fail_hotspot_hint, target.name)
                 }
             }
         }.start()

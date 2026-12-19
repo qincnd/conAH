@@ -3,4 +3,4 @@ name=ConAH 互传与共享剪贴板 (HyperOS ↔ AOSP ↔ Windows)
 version=v0.4.2
 versionCode=10
 author=qincnd <qincnd@qincnd.eu.org>
-description=零第三方依赖的 HyperOS / AOSP / Windows 互联桥：AOSP 支持完整 MTA 双向文件互传与热点并发双频传输；HyperOS 自动精简模式；全平台支持 Shizuku/Root/ADB 后台文本+图片共享剪贴板、Material You 3 界面与 KernelSU WebUI。
+description=零第三方依赖的 HyperOS / AOSP / Windows 互联桥：AOSP 支持 MTA 双向文件互传、热点并发双频与蓝牙靠近自动配对；HyperOS 自动精简模式；支持 Shizuku/Root/ADB 后台剪贴板与 KernelSU WebUI。开源地址: https://github.com/qincnd/conAH

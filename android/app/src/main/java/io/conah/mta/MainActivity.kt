@@ -84,11 +84,14 @@ class MainActivity : Activity() {
 
     // Tab 3: Settings
     private val authSegButtons = LinkedHashMap<String, TextView>()
+    private val timeoutSegButtons = LinkedHashMap<Int, TextView>()
     private lateinit var stDaemonView: TextView
     private lateinit var stShizukuView: TextView
     private lateinit var stRootView: TextView
     private lateinit var adbCmdView: TextView
     private lateinit var swAutoStart: Switch
+    private lateinit var swShowNotif: Switch
+    private lateinit var swClipSyncSettings: Switch
     private lateinit var swProxPair: Switch
     private lateinit var swHideIcon: Switch
     private var swAutoAccept: Switch? = null
@@ -759,6 +762,30 @@ class MainActivity : Activity() {
         behCard.addView(rProxPair.first)
         behCard.addView(theme.divider())
 
+        val rClipSet = makeSwitchRow(
+            getString(R.string.clip_toggle_title),
+            getString(R.string.clip_toggle_desc)
+        ) { enabled ->
+            MtaForegroundService.setClipSyncEnabled(this, enabled)
+            refreshAll()
+        }
+        swClipSyncSettings = rClipSet.second
+        behCard.addView(rClipSet.first)
+        behCard.addView(theme.divider())
+
+        val rShowNotif = makeSwitchRow(
+            getString(R.string.settings_show_notif_title),
+            getString(R.string.settings_show_notif_desc)
+        ) { enabled ->
+            MtaForegroundService.setShowNotifEnabled(this, enabled)
+            if (MtaForegroundService.isRunning) {
+                runCatching { startForegroundService(Intent(this, MtaForegroundService::class.java)) }
+            }
+        }
+        swShowNotif = rShowNotif.second
+        behCard.addView(rShowNotif.first)
+        behCard.addView(theme.divider())
+
         val rHideIcon = makeSwitchRow(
             getString(R.string.settings_hide_icon_title),
             getString(R.string.settings_hide_icon_desc)
@@ -781,8 +808,80 @@ class MainActivity : Activity() {
             }
             swAutoAccept = rAutoAcc.second
             behCard.addView(rAutoAcc.first)
+            behCard.addView(theme.divider())
+
+            // Share auto-off timeout selector (5m / 10m / 30m / Never)
+            behCard.addView(TextView(this).apply {
+                text = getString(R.string.settings_share_timeout_title)
+                textSize = 14f
+                setTypeface(Typeface.SANS_SERIF, Typeface.BOLD)
+                setTextColor(theme.onSurface)
+                setPadding(0, theme.dp(10), 0, theme.dp(2))
+            })
+            behCard.addView(TextView(this).apply {
+                text = getString(R.string.settings_share_timeout_desc)
+                textSize = 12f
+                setTextColor(theme.onSurfaceVariant)
+                setPadding(0, 0, 0, theme.dp(8))
+            })
+            val toSeg = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                background = theme.roundedBg(theme.surfaceContainerLow, 999, theme.outlineVariant)
+                setPadding(theme.dp(3), theme.dp(3), theme.dp(3), theme.dp(3))
+            }
+            timeoutSegButtons.clear()
+            listOf(
+                5 to R.string.timeout_5m,
+                10 to R.string.timeout_10m,
+                30 to R.string.timeout_30m,
+                0 to R.string.timeout_never
+            ).forEach { (mins, labelRes) ->
+                val b = TextView(this).apply {
+                    text = getString(labelRes)
+                    textSize = 12.5f
+                    setTypeface(Typeface.SANS_SERIF, Typeface.BOLD)
+                    gravity = Gravity.CENTER
+                    setPadding(theme.dp(4), theme.dp(8), theme.dp(4), theme.dp(8))
+                    setOnClickListener {
+                        MtaForegroundService.setShareTimeoutMin(this@MainActivity, mins)
+                        if (MtaForegroundService.isRunning) {
+                            runCatching { startForegroundService(Intent(this@MainActivity, MtaForegroundService::class.java)) }
+                        }
+                        refreshAll()
+                    }
+                }
+                timeoutSegButtons[mins] = b
+                toSeg.addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            }
+            behCard.addView(toSeg)
         }
         col.addView(behCard, cardLp(14))
+
+        // About & Open Source Card
+        val aboutCard = theme.card()
+        aboutCard.addView(sectionTitle(getString(R.string.settings_about_title)))
+        aboutCard.addView(TextView(this).apply {
+            text = "ConAH · https://github.com/qincnd/conAH"
+            textSize = 13.5f
+            setTypeface(Typeface.SANS_SERIF, Typeface.BOLD)
+            setTextColor(theme.primary)
+            setPadding(0, 0, 0, theme.dp(4))
+        })
+        aboutCard.addView(TextView(this).apply {
+            text = getString(R.string.settings_about_meta)
+            textSize = 12.5f
+            setTextColor(theme.onSurfaceVariant)
+            setPadding(0, 0, 0, theme.dp(10))
+        })
+        aboutCard.addView(
+            theme.pillButton(getString(R.string.settings_about_repo), filled = false, tonal = true) {
+                runCatching {
+                    startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/qincnd/conAH")))
+                }
+            },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        )
+        col.addView(aboutCard, cardLp(14))
 
         return col
     }
@@ -901,9 +1000,17 @@ class MainActivity : Activity() {
             )
             adbCmdView.text = ClipDaemonLauncher.buildAdbCopyCommand(srv?.syncPortValue() ?: ClipSyncServer.DEFAULT_PORT)
             swAutoStart.isChecked = SystemEnv.isAutoStartEnabled(this)
+            swShowNotif.isChecked = MtaForegroundService.isShowNotifEnabled(this)
+            swClipSyncSettings.isChecked = MtaForegroundService.isClipSyncEnabled(this)
             swProxPair.isChecked = MtaForegroundService.isProximityPairEnabled(this)
             swHideIcon.isChecked = SystemEnv.isHideIconEnabled(this)
             swAutoAccept?.isChecked = prefs.getBoolean(MtaForegroundService.KEY_AUTO_ACCEPT, true)
+            val curTimeout = MtaForegroundService.getShareTimeoutMin(this)
+            for ((mins, btn) in timeoutSegButtons) {
+                val active = mins == curTimeout
+                btn.background = if (active) theme.roundedBg(theme.secondaryContainer, 999) else null
+                btn.setTextColor(if (active) theme.onSecondaryContainer else theme.onSurfaceVariant)
+            }
         } finally {
             updatingSwitches = false
         }

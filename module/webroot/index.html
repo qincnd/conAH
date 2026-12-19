@@ -226,10 +226,48 @@
           </label>
         </div>
 
+        <div class="m3-switch-row">
+          <div>
+            <strong>蓝牙靠近自动配对</strong>
+            <div class="m3-muted m3-sm">靠近自动发现 ConAH 设备并弹窗配对，无局域网时蓝牙同步短文本</div>
+          </div>
+          <label class="m3-switch">
+            <input id="cfgProxPair" type="checkbox" checked />
+            <span class="m3-track"><span class="m3-thumb"></span></span>
+          </label>
+        </div>
+
+        <div class="m3-switch-row">
+          <div>
+            <strong>显示通知栏常驻通知</strong>
+            <div class="m3-muted m3-sm">默认关闭（静默折叠，不在状态栏显示常驻图标）</div>
+          </div>
+          <label class="m3-switch">
+            <input id="cfgShowNotif" type="checkbox" />
+            <span class="m3-track"><span class="m3-thumb"></span></span>
+          </label>
+        </div>
+
+        <label class="m3-seg-label">互传自动关闭时长（SHARE_TIMEOUT_MIN）</label>
+        <div class="m3-segmented" id="segShareTimeout">
+          <button type="button" data-val="5">5 分钟</button>
+          <button type="button" data-val="10" class="active">10 分钟</button>
+          <button type="button" data-val="30">30 分钟</button>
+          <button type="button" data-val="0">永不</button>
+        </div>
+
         <div class="m3-btn-row m3-mt">
           <button id="btnSaveConf" class="m3-btn m3-btn-filled m3-grow">保存并热应用</button>
           <button id="btnOpenApp" class="m3-btn m3-btn-outlined">打开 App</button>
         </div>
+      </div>
+
+      <div class="m3-card">
+        <h2>关于与开源</h2>
+        <div class="m3-kv"><span>开源仓库</span><strong>https://github.com/qincnd/conAH</strong></div>
+        <div class="m3-kv"><span>作者</span><strong>qincnd (qincnd@qincnd.eu.org)</strong></div>
+        <div class="m3-kv"><span>开源协议</span><strong>MIT License</strong></div>
+        <div class="m3-muted m3-sm m3-mt">提示：若传输文件失败，请检查是否开启个人热点，尝试关闭热点后重试。</div>
       </div>
 
       <div class="m3-card">

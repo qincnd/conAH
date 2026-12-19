@@ -47,9 +47,12 @@ class MtaForegroundService : Service() {
         const val KEY_AUTO_ACCEPT = "auto_accept"
         const val KEY_CLIP_SYNC = "clip_sync"
         const val KEY_PROXIMITY_PAIR = "proximity_pair"
+        const val KEY_SHARE_TIMEOUT_MIN = "share_timeout_min"
+        const val KEY_SHOW_NOTIF = "show_notif"
         const val KEY_SYNC_PORT = "sync_port"
         const val KEY_STATUS = "status"
         const val KEY_FILE_SHARE = "file_share"
+        private const val NOTIF_CHANNEL_SILENT = "mta_service_silent"
 
         @Volatile
         var lastState: String = "未启动"
@@ -81,6 +84,22 @@ class MtaForegroundService : Service() {
                 .edit().putBoolean(KEY_PROXIMITY_PAIR, enabled).apply()
         }
 
+        fun getShareTimeoutMin(context: Context): Int =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_SHARE_TIMEOUT_MIN, 10)
+
+        fun setShareTimeoutMin(context: Context, minutes: Int) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putInt(KEY_SHARE_TIMEOUT_MIN, minutes.coerceAtLeast(0)).apply()
+        }
+
+        fun isShowNotifEnabled(context: Context): Boolean =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SHOW_NOTIF, false)
+
+        fun setShowNotifEnabled(context: Context, enabled: Boolean) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_SHOW_NOTIF, enabled).apply()
+        }
+
         fun setUserStopped(context: Context, userStopped: Boolean) {
             runCatching {
                 val f = File(context.filesDir, USER_STOPPED_FILE)
@@ -94,6 +113,36 @@ class MtaForegroundService : Service() {
     }
 
     private lateinit var prefs: SharedPreferences
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val shareTimeoutRunnable = Runnable {
+        if (stopped) return@Runnable
+        val mins = getShareTimeoutMin(this)
+        if (mins <= 0) return@Runnable
+        log("互传已达 ${mins} 分钟自动关闭时长，已自动关闭文件互传通道")
+        runCatching { nearbyScanner?.stopAndClear() }
+        nearbyScanner = null
+        runCatching { gatt?.stop() }
+        gatt = null
+        if (!prefs.getBoolean(KEY_CLIP_SYNC, true)) {
+            setUserStopped(this, true)
+            stopped = true
+            isRunning = false
+            stopSelf()
+        } else {
+            setState(getString(R.string.notif_clip_active, ClipSyncServer.pairedCount()))
+        }
+        ConahTileService.requestRefresh(this)
+    }
+
+    private fun scheduleShareTimeout() {
+        mainHandler.removeCallbacks(shareTimeoutRunnable)
+        val mins = getShareTimeoutMin(this)
+        if (mins > 0 && SystemEnv.isFileShareEnabled(this)) {
+            mainHandler.postDelayed(shareTimeoutRunnable, mins * 60_000L)
+            log("已设置互传自动关闭定时器: ${mins} 分钟")
+        }
+    }
+
     private val worker = Executors.newSingleThreadExecutor { r ->
         Thread(r, "conah-mta-worker").apply { isDaemon = true }
     }
@@ -215,6 +264,15 @@ class MtaForegroundService : Service() {
             if (intent.hasExtra(SystemEnv.KEY_AUTO_START)) {
                 ed.putBoolean(SystemEnv.KEY_AUTO_START, intent.getBooleanExtra(SystemEnv.KEY_AUTO_START, true))
             }
+            if (intent.hasExtra(KEY_SHARE_TIMEOUT_MIN)) {
+                ed.putInt(KEY_SHARE_TIMEOUT_MIN, intent.getIntExtra(KEY_SHARE_TIMEOUT_MIN, 10))
+            }
+            if (intent.hasExtra(KEY_SHOW_NOTIF)) {
+                ed.putBoolean(KEY_SHOW_NOTIF, intent.getBooleanExtra(KEY_SHOW_NOTIF, false))
+            }
+            if (intent.hasExtra(KEY_PROXIMITY_PAIR)) {
+                ed.putBoolean(KEY_PROXIMITY_PAIR, intent.getBooleanExtra(KEY_PROXIMITY_PAIR, true))
+            }
             ed.apply()
         }
 
@@ -234,7 +292,9 @@ class MtaForegroundService : Service() {
         if (fileShareEnabled) {
             ensureGatt()
             ensureNearbyScanner()
+            scheduleShareTimeout()
         } else {
+            mainHandler.removeCallbacks(shareTimeoutRunnable)
             runCatching { nearbyScanner?.stopAndClear() }
             nearbyScanner = null
             runCatching { gatt?.stop() }
@@ -256,6 +316,7 @@ class MtaForegroundService : Service() {
     override fun onDestroy() {
         stopped = true
         isRunning = false
+        mainHandler.removeCallbacks(shareTimeoutRunnable)
         NearbyScanner.removeListener(nearbyListener)
         runCatching { unregisterReceiver(systemStateReceiver) }
         runCatching { nearbyScanner?.stopAndClear() }
@@ -321,12 +382,21 @@ class MtaForegroundService : Service() {
 
     private fun createChannel() {
         val nm = getSystemService(NotificationManager::class.java)
-        val ch = NotificationChannel(
+        val chVisible = NotificationChannel(
             NOTIF_CHANNEL, getString(R.string.notif_channel_name), NotificationManager.IMPORTANCE_LOW
-        )
-        ch.description = getString(R.string.notif_channel_desc)
-        ch.setShowBadge(false)
-        nm.createNotificationChannel(ch)
+        ).apply {
+            description = getString(R.string.notif_channel_desc)
+            setShowBadge(false)
+        }
+        val chSilent = NotificationChannel(
+            NOTIF_CHANNEL_SILENT, getString(R.string.notif_channel_silent_name), NotificationManager.IMPORTANCE_MIN
+        ).apply {
+            description = getString(R.string.notif_channel_desc)
+            setShowBadge(false)
+            lockscreenVisibility = Notification.VISIBILITY_SECRET
+        }
+        nm.createNotificationChannel(chVisible)
+        nm.createNotificationChannel(chSilent)
     }
 
     private fun buildNotification(text: String): Notification {
@@ -340,12 +410,15 @@ class MtaForegroundService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val isHyper = SystemEnv.isHyperOsMode(this)
-        return Notification.Builder(this, NOTIF_CHANNEL)
+        val showVisible = isShowNotifEnabled(this)
+        val channelId = if (showVisible) NOTIF_CHANNEL else NOTIF_CHANNEL_SILENT
+        return Notification.Builder(this, channelId)
             .setSmallIcon(if (isHyper) R.drawable.ic_tile_clip else R.drawable.ic_tile_conah)
             .setContentTitle(getString(if (isHyper) R.string.clip_tile_label else R.string.app_name))
             .setContentText(text)
             .setContentIntent(openPi)
-            .setOngoing(true)
+            .setOngoing(showVisible)
+            .setVisibility(if (showVisible) Notification.VISIBILITY_PUBLIC else Notification.VISIBILITY_SECRET)
             .addAction(Notification.Action.Builder(null, getString(R.string.notif_action_stop), stopPi).build())
             .build()
     }
@@ -510,10 +583,12 @@ class MtaForegroundService : Service() {
         }
 
         setState("正在连接发送端网络…")
+        scheduleShareTimeout()
         val p2p = P2pConnector(this)
         try {
             val conn = p2p.join(info) ?: run {
-                log("连接发送端网络失败")
+                log("连接发送端网络失败（如已开启个人热点，请尝试关闭热点后重试）")
+                setState(getString(R.string.recv_fail_hotspot_hint))
                 return
             }
             val host = conn.host
@@ -546,7 +621,8 @@ class MtaForegroundService : Service() {
                 }
             }
         } catch (t: Throwable) {
-            log("会话失败: ${t.javaClass.simpleName}: ${t.message}")
+            log("会话失败: ${t.javaClass.simpleName}: ${t.message}（如已开启个人热点，请尝试关闭热点后重试）")
+            setState(getString(R.string.recv_fail_hotspot_hint))
         } finally {
             p2p.disconnect()
         }

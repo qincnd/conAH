@@ -114,6 +114,15 @@ AUTO_ACCEPT=true
 # 是否启用与已配对设备的后台剪贴板双向同步（true/false）。
 CLIP_SYNC=true
 #
+# 是否启用蓝牙靠近自动配对（true/false）。
+PROXIMITY_PAIR=true
+#
+# 互传开启后自动关闭时长（分钟，默认 10；0 表示永不自动关闭）。
+SHARE_TIMEOUT_MIN=10
+#
+# 是否显示通知栏常驻通知图标（true/false，默认 false 静默隐藏）。
+SHOW_NOTIF=false
+#
 # 配对与剪贴板同步监听端口（默认 49315）。
 SYNC_PORT=49315
 #
@@ -134,6 +143,9 @@ conah_load_conf() {
     DEVICE_NAME=""
     AUTO_ACCEPT=true
     CLIP_SYNC=true
+    PROXIMITY_PAIR=true
+    SHARE_TIMEOUT_MIN=10
+    SHOW_NOTIF=false
     SYNC_PORT=49315
     WATCHDOG_INTERVAL=30
     while IFS='=' read -r k v; do
@@ -149,6 +161,9 @@ conah_load_conf() {
             DEVICE_NAME) DEVICE_NAME="$v" ;;
             AUTO_ACCEPT) AUTO_ACCEPT="$v" ;;
             CLIP_SYNC) CLIP_SYNC="$v" ;;
+            PROXIMITY_PAIR) PROXIMITY_PAIR="$v" ;;
+            SHARE_TIMEOUT_MIN) SHARE_TIMEOUT_MIN="$v" ;;
+            SHOW_NOTIF) SHOW_NOTIF="$v" ;;
             SYNC_PORT) SYNC_PORT="$v" ;;
             WATCHDOG_INTERVAL) WATCHDOG_INTERVAL="$v" ;;
         esac
@@ -185,6 +200,19 @@ conah_load_conf() {
         true|TRUE|1|yes|on)  CLIP_SYNC=true ;;
         false|FALSE|0|no|off) CLIP_SYNC=false ;;
         *) CLIP_SYNC=true ;;
+    esac
+    case "$PROXIMITY_PAIR" in
+        true|TRUE|1|yes|on)  PROXIMITY_PAIR=true ;;
+        false|FALSE|0|no|off) PROXIMITY_PAIR=false ;;
+        *) PROXIMITY_PAIR=true ;;
+    esac
+    case "$SHOW_NOTIF" in
+        true|TRUE|1|yes|on)  SHOW_NOTIF=true ;;
+        false|FALSE|0|no|off) SHOW_NOTIF=false ;;
+        *) SHOW_NOTIF=false ;;
+    esac
+    case "$SHARE_TIMEOUT_MIN" in
+        ''|*[!0-9]*) SHARE_TIMEOUT_MIN=10 ;;
     esac
     case "$SYNC_PORT" in
         ''|*[!0-9]*) SYNC_PORT=49315 ;;
@@ -366,6 +394,9 @@ conah_start_service() {
         --ez hide_icon "$HIDE_ICON" \
         --ez auto_accept "$AUTO_ACCEPT" \
         --ez clip_sync "$CLIP_SYNC" \
+        --ez proximity_pair "$PROXIMITY_PAIR" \
+        --ez show_notif "$SHOW_NOTIF" \
+        --ei share_timeout_min "$SHARE_TIMEOUT_MIN" \
         --ei sync_port "$SYNC_PORT" 2>&1)
     conah_log "am start-foreground-service ($eff_mode): $(printf '%s' "$out" | tr '\n' ' ' | cut -c1-200)"
     return 0
