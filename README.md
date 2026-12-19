@@ -11,6 +11,10 @@
 - **HyperOS / AOSP 自动适配**：安装与运行时自动识别系统环境——AOSP 启用完整 MTA 文件互传 + 共享剪贴板；HyperOS / MIUI 自动进入**精简模式**，隐藏冗余文件互传入口并交由系统「小米互传」接管，专注跨端配对与共享剪贴板。
 - **Material You 3 原生视觉**：App 与 KernelSU WebUI 均采用 Google Material You 3 设计语言（App 支持 Android 12+ 原生壁纸 Monet 动态取色、深浅色自适应与中英双语自动跟随系统）。
 
+> [!NOTE]
+> **兼容性与测试说明**
+> 目前仅在 **AOSP 15** 与 **HyperOS 4.0**（以及 Windows 11）上完成了真机实测验证，**其他 Android / ROM 版本不保证一定能够正常使用**。非常欢迎大家在不同机型与系统版本上进行测试并提交 Issue / PR 反馈！
+
 ---
 
 ## 核心特性
