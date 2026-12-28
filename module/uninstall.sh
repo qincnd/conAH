@@ -12,7 +12,7 @@ if [ -f /data/adb/conah/clip_daemon.pid ]; then
 fi
 am force-stop "$CONAH_PKG" 2>/dev/null
 
-# 仅当包仍存在（说明不是 systemless 挂载的 priv-app，而是模块 pm install 的普通应用）才卸载
+# 卸载模块时一并清理普通应用安装形态或 HyperOS 17+ 数据应用覆盖副本
 if pm path "$CONAH_PKG" >/dev/null 2>&1; then
     pm uninstall --user 0 "$CONAH_PKG" >/dev/null 2>&1
     pm uninstall "$CONAH_PKG" >/dev/null 2>&1

@@ -14,7 +14,10 @@
 
 > [!NOTE]
 > **Compatibility & Testing Notice**
-> Currently tested only on **AOSP 15** and **HyperOS 4.0** (plus Windows 11). **Other Android / ROM versions are not guaranteed to work.** Testing and feedback via Issues, PRs, or email are warmly welcome!
+> - **Author-verified environments**: **AOSP 15**, **HyperOS 4.0**, and **Windows 11**.
+> - **Community-verified environments** (PR #1 `@Freak114514`): **PixelOS 17 (Android 17)** and **HyperOS 4.0 (Android 17)** — one-way file transfer verified with `OS_MODE=aosp` on both devices. On HyperOS/MIUI Android 17+, the module automatically overlays a data-app copy over `priv-app` to avoid startup crashes.
+> - **HyperOS 4 transfer note**: HyperOS 4 native Mi Share no longer exposes legacy MTA channels (`0x3331` / `0x9955` / `0x9953`). To transfer files directly between AOSP and HyperOS 4 via ConAH, install the module on both devices and set `OS_MODE=aosp` (also recommended on custom AOSP ROMs with leftover MIUI vendor props; see [TECHNICAL_EN.md](TECHNICAL_EN.md)).
+> - **Other Android / ROM versions are not guaranteed to work.** Testing and feedback via Issues, PRs, or email are warmly welcome!
 
 ---
 

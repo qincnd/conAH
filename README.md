@@ -14,7 +14,10 @@
 
 > [!NOTE]
 > **兼容性与测试说明**
-> 目前仅在 **AOSP 15** 与 **HyperOS 4.0**（以及 Windows 11）上完成了真机实测验证，**其他 Android / ROM 版本不保证一定能够正常使用**。非常欢迎大家在不同机型与系统版本上进行测试并提交 Issue / PR / email 反馈！
+> - **作者实测环境**：**AOSP 15**、**HyperOS 4.0**、**Windows 11**。
+> - **社区实测环境**（PR #1 `@Freak114514`）：**PixelOS 17（Android 17）** 与 **HyperOS 4.0（Android 17）**，在两端安装模块并设置 `OS_MODE=aosp` 后已验证单向文件互传通过；模块在 HyperOS/MIUI Android 17+ 上会自动以数据应用形态覆盖 `priv-app` 以规避启动崩溃。
+> - **HyperOS 4 互传说明**：HyperOS 4 原生「小米互传」已不再暴露旧版 MTA 通道（`0x3331` / `0x9955` / `0x9953`）。若需在 AOSP 与 HyperOS 4 之间直接通过 ConAH 互传文件，请在两端均安装模块并设置 `OS_MODE=aosp`（类原生 ROM 如因 vendor 残留 MIUI 属性被误判也可同样指定；详见 [TECHNICAL.md](TECHNICAL.md)）。
+> - **其他 Android / ROM 版本不保证一定能够正常使用**，非常欢迎大家在不同机型与系统版本上测试并提交 Issue / PR / email 反馈！
 
 ---
 

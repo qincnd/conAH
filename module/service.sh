@@ -25,8 +25,8 @@ conah_service_main() {
         conah_ensure_clip_daemon
         sleep "$WATCHDOG_INTERVAL"
 
-        if ! conah_app_installed; then
-            conah_log "看门狗: 未检测到伴侣应用，尝试安装"
+        if ! conah_app_installed || { conah_needs_data_app && conah_is_system_app; }; then
+            conah_log "看门狗: 检查/补装伴侣应用（缺失或需覆盖 priv-app）"
             conah_install_apk_if_needed "$MODDIR"
             conah_apply_component_mode
             sleep 2

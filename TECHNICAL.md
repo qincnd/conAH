@@ -86,4 +86,9 @@ Android 10+ 限制非前台应用直接读取系统剪贴板。ConAH 通过独�
 - **自动识别（`SystemEnv.kt` + `customize.sh` / `service.sh`）**：通过 `ro.mi.os.version.name` / `ro.miui.ui.version.name` 及 `com.miui.mishare.connectivity` 自动区分 HyperOS/MIUI 与 AOSP。
 - **HyperOS 精简行为**：自动禁用 `ShareActivity`、`ConahTileService` 与 BLE/GATT 广播，启用 `TextShareActivity`（仅 `text/plain`）与 `ClipTileService`，文件互传交由系统原生「小米互传」。
 - **SELinux Enforcing 注意事项**：在 HyperOS 4（Android 17）等严格策略下，`pm install` 无法直接读取 `/sdcard/`（`fuse` 上下文），手动或脚本安装需先暂存到 `/data/local/tmp/`。
-- **已验证环境**：目前仅在 **AOSP 15** 与 **HyperOS 4.0**（及 Windows 11）上完成完整真机测试，其他 Android / ROM 版本不保证完全兼容，欢迎测试反馈。
+- **HyperOS 4（Android 17）与类原生 ROM 兼容性实测要点**（感谢 PR #1 `@Freak114514`）：
+  - **HyperOS 4 原生小米互传已切至新通道**：实测 `dumpsys bluetooth_manager` 中旧版 MTA `0x3331` 出现 0 次、`0xFDAA`（Lyra 等新通道）出现 11 次，GATT 无 `0x9955 / 0x9953`，AOSP 端发起旧版 MTA 握手会报 `对端缺少 MTA GATT 服务或特征`。若需在 AOSP 与 HyperOS 4 之间用 ConAH 互传文件，需在 HyperOS 4 一侧也安装模块并将 `/data/adb/conah/conah.conf` 设为 `OS_MODE=aosp`（同时建议 `CLIP_SYNC=false` 以避免与系统级剪贴板同步重复接管）。
+  - **类原生 ROM vendor 残留属性误判**：部分类原生 ROM（如小米平板 5 Pro 刷 PixelOS 17）仍会从 vendor 分区带出 `ro.mi.os.version.name=MIUI V816` 等属性，导致自动探针误判为 HyperOS 精简模式。将 `OS_MODE=aosp` 写入 `conah.conf` 后，`customize.sh` 与运行时均按 `conah_is_hyperos_mode`（配置驱动）判定，不会覆盖用户配置或改写 `module.prop`。
+  - **HyperOS 17 priv-app 启动崩溃规避**：部分 HyperOS 17 / Android 17 ROM 以 `system/priv-app` 挂载启动 `io.conah.mta` 时，会在 `ActivityThread.handleBindApplication` → `ConfigurationController.updateLocaleListFromAppContext` 处抛 `NullPointerException: Resources.getConfiguration() on null`。模块在检测到 **HyperOS/MIUI 且 API ≥ 37** 时会自动以同签名普通数据应用覆盖安装（PackageManager 优先运行数据应用；模块模式下 `p2p0` MAC 已由脚本注入，无需依赖 `LOCAL_MAC_ADDRESS` 特权权限），且开机后 `service.sh` 看门狗会对仍为系统应用形态的情况真正兜底重试（并按 APK 指纹同步更新及抑制同哈希失败重试风暴）。
+  - **10 分钟互传窗口**：`SHARE_TIMEOUT_MIN` 默认 `10` 分钟，到期后自动停止 GATT 与广播（`0` 表示常驻）；若发送端使用缓存条目继续连接，会提示 `对端缺少 MTA GATT 服务` / `无法传输文件`，属预期行为。
+- **已验证环境**：目前仅在 **AOSP 15** 与 **HyperOS 4.0**（及 Windows 11）上完成完整真机测试（另有社区在 PixelOS 17 + HyperOS 4 / Android 17 上验证 `OS_MODE=aosp` 单向文件互传通过），其他 Android / ROM 版本不保证完全兼容，欢迎测试反馈。

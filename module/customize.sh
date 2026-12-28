@@ -27,26 +27,6 @@ else
   ui_print "[!] 未找到内置 APK，模块脚本仍会安装，但需要自行把 APK 放到:"
   ui_print "    $APK"
 fi
-# ---- 2.5 预装为普通数据应用（规避部分 ROM 上 system_app 形态启动崩溃）----
-# 现象：HyperOS 17 / Android 17 等 ROM 会把本模块挂载的 priv-app 当系统应用启动，进程在
-#       ActivityThread.handleBindApplication → ConfigurationController.updateLocaleListFromAppContext
-#       处抛 java.lang.NullPointerException: ... Resources.getConfiguration() on null，反复闪退。
-# 处理：额外安装一份同签名的数据应用副本；PackageManager 会优先运行数据应用，系统分区里那份
-#       降级为「被覆盖的系统应用」不再被执行。安装失败（recovery 内刷入、pm 不可用等）时保持
-#       原行为，不影响模块正常使用。
-if [ -f "$APK" ] && command -v pm >/dev/null 2>&1; then
-  _tmp_apk=/data/local/tmp/conah-mta-preinstall.apk
-  if cp -f "$APK" "$_tmp_apk" 2>/dev/null; then
-    chmod 644 "$_tmp_apk" 2>/dev/null
-    if pm install -r -g --user 0 "$_tmp_apk" >/dev/null 2>&1; then
-      ui_print "[+] 伴侣 App 已预装为普通数据应用（可规避 system_app 启动崩溃）"
-    else
-      ui_print "[!] 数据应用预装失败，开机后由 service.sh 的看门狗重试"
-    fi
-    rm -f "$_tmp_apk" 2>/dev/null
-  fi
-fi
-
 if [ -f "$MODPATH/webroot/index.html" ]; then
   ui_print "[+] 已内置 KernelSU WebUI: webroot/index.html（重启激活模块后在管理器点「WebUI」进入）"
 fi
@@ -58,32 +38,52 @@ chmod 755 "$MODPATH/scripts" 2>/dev/null
 chmod 755 "$MODPATH/scripts/common.sh" 2>/dev/null
 chmod 644 "$MODPATH/module.prop" "$MODPATH/conf/conah.conf" 2>/dev/null
 
-# ---- 4. 初始化配置并自动识别 HyperOS / MIUI vs AOSP ----
+# ---- 4. 初始化配置并加载公共函数 ----
 . "$MODPATH/scripts/common.sh"
 conah_ensure_conf
 mkdir -p "$CONAH_DIR/appdata" 2>/dev/null
 chmod 755 "$CONAH_DIR" 2>/dev/null
 chmod 644 "$CONAH_CONF" 2>/dev/null
+# 重新安装/升级模块时清除旧的失败缓存，确保新 APK 会重新尝试安装
+rm -f "$CONAH_DIR/data_app_failed_hash" 2>/dev/null
 
-# 按 conah.conf 中的 OS_MODE 判定模式（auto 时才自动识别）：
+# ---- 4.5 HyperOS 17+（API >= 37）预装普通数据应用覆盖 priv-app ----
+# 避免部分 HyperOS 17 ROM 以系统应用启动时在 ConfigurationController 抛 Resources NPE 崩溃。
+# 仅在 HyperOS/MIUI 且 API >= 37 时执行，避免其他 ROM 产生双份 APK 副作用；
+# 若安装阶段 pm 不可用（如 recovery 刷入）或失败，开机后由 service.sh / 看门狗兜底重试。
+if [ -f "$APK" ] && conah_needs_data_app; then
+  if command -v pm >/dev/null 2>&1; then
+    if conah_install_apk_if_needed "$MODPATH" force; then
+      ui_print "[+] 检测到 HyperOS/MIUI Android 17+，已预装为普通数据应用（规避 priv-app 启动崩溃）"
+    else
+      ui_print "[!] 数据应用预装失败（详见 $CONAH_LOG），开机后由 service.sh 看门狗兜底重试"
+    fi
+  else
+    ui_print "[i] 当前环境 pm 不可用（如 recovery 内刷入），开机后由 service.sh 自动补装数据应用"
+  fi
+fi
+
+# ---- 5. 按 conah.conf 中的 OS_MODE 判定运行模式（auto 时才自动识别）----
 # 类原生 ROM 常从 vendor 带出 ro.mi.os.version.* / ro.miui.ui.version.* 等 MIUI 字段，
-# 直接探针会被误判成 HyperOS 而进入「精简模式」，导致 BLE 0x3331 不广播、分享面板无入口。
-# 尊重用户显式写入的 OS_MODE 可以绕过这类误判（本机就设为 OS_MODE=aosp）。
+# 尊重用户显式写入的 OS_MODE 可以避免误判（不再改写 module.prop 名称/描述）。
+conah_load_conf
 if conah_is_hyperos_mode; then
   rom_tag=$(conah_rom_label)
-  ui_print "[+] 检测到 $rom_tag 系统，自动切换为「HyperOS 精简模式」！"
+  if [ "$OS_MODE" = "hyperos" ]; then
+    ui_print "[+] 已按配置 OS_MODE=hyperos 启用「HyperOS 精简模式」（当前系统: $rom_tag）"
+  else
+    ui_print "[+] 检测到 $rom_tag 系统，自动切换为「HyperOS 精简模式」！"
+  fi
   ui_print "    · 已关闭本模块 BLE/Wi-Fi Direct 文件互传与 Dual-AP 助手（直接走系统小米互传）"
   ui_print "    · 将隐藏本模块文件互传分享入口与文件互传磁贴"
   ui_print "    · 仅保留：配对设备 (Windows / AOSP)、局域网自动发现、共享剪贴板（文本 + 图片）"
-  # 同步更新管理器中的模块描述，方便直观区分当前设备运行模式
-  if [ -f "$MODPATH/module.prop" ]; then
-    sed -i 's/^name=.*/name=ConAH 共享剪贴板与配对 (HyperOS 精简版)/' "$MODPATH/module.prop" 2>/dev/null || true
-    sed -i 's/^description=.*/description=HyperOS\/MIUI 自动精简模式：文件传输继续使用系统「小米互传」，本模块已隐藏文件互传入口，仅保留与 Windows\/AOSP 的设备配对、局域网自动发现与双向共享剪贴板（文本+图片）。/' "$MODPATH/module.prop" 2>/dev/null || true
-  fi
-  # 删除 HyperOS 下不需要的 privapp 权限配置，仅保留普通伴侣能力（可选）
   ui_print "      配置文件: $CONAH_CONF"
 else
-  ui_print "[+] 检测到 AOSP 环境，启用「完整互传模式」"
+  if [ "$OS_MODE" = "aosp" ]; then
+    ui_print "[+] 已按配置 OS_MODE=aosp 启用「完整互传模式」（当前系统: $(conah_rom_label)）"
+  else
+    ui_print "[+] 检测到 AOSP 环境，启用「完整互传模式」"
+  fi
   ui_print "      配置文件: $CONAH_CONF"
   ui_print "      安装完成。重启后模块会自动:"
   ui_print "        1) 把伴侣 App 以 systemless 特权应用方式挂载 (需要 Magisk 或 KernelSU + meta-overlayfs)"

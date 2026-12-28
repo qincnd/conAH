@@ -261,28 +261,105 @@ conah_app_uid() {
         | head -n 1
 }
 
-# 未安装为系统应用时（KernelSU 未装 meta-overlayfs、或挂载失败），用 pm install 兜底
-conah_install_apk_if_needed() {
-    mdir="$1"
-    if conah_app_installed; then
+# 判断当前 ROM 是否需要用普通数据应用覆盖 priv-app（仅 HyperOS/MIUI 且 Android 17 / API >= 37）。
+# 注意：这里直接看真实系统属性 conah_detect_hyperos，而不是 OS_MODE；
+# 即使 HyperOS 17 用户把 OS_MODE 设为 aosp，system/priv-app 启动依然会触发框架 NPE。
+conah_needs_data_app() {
+    sdk="${API:-$(getprop ro.build.version.sdk 2>/dev/null | tr -d '\r\n')}"
+    case "$sdk" in
+        ''|*[!0-9]*) return 1 ;;
+    esac
+    if [ "$sdk" -ge 37 ] && conah_detect_hyperos; then
         return 0
     fi
+    return 1
+}
+
+conah_apk_fingerprint() {
+    f="$1"
+    [ -f "$f" ] || return 1
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$f" 2>/dev/null | awk '{print $1}'
+    elif command -v md5sum >/dev/null 2>&1; then
+        md5sum "$f" 2>/dev/null | awk '{print $1}'
+    else
+        wc -c < "$f" 2>/dev/null | tr -d ' \r\n'
+    fi
+}
+
+# 安装或覆盖伴侣 APK：
+#   1) 未安装时（KernelSU 未装 meta-overlayfs、或挂载失败）用 pm install 兜底；
+#   2) HyperOS/MIUI Android 17+（API >= 37）上若仍为 system/priv-app 形态，用同包数据应用覆盖，
+#      规避 Resources.getConfiguration() NPE 启动崩溃；
+#   3) 若此前已由模块安装数据应用覆盖（存在 data_app_overlay 记录），APK 更新后同步升级。
+# 可选第 2 参数为 force（如 customize.sh 安装/升级时），会忽略同哈希失败缓存。
+conah_install_apk_if_needed() {
+    mdir="$1"
+    mode="${2:-auto}"
     apk="$mdir/$CONAH_APK_REL"
+    overlay_mark="$CONAH_DIR/data_app_overlay"
+    fail_mark="$CONAH_DIR/data_app_failed_hash"
+
+    need_install=0
+    reason=""
+    cur_hash=""
+
+    if ! conah_app_installed; then
+        need_install=1
+        reason="伴侣应用未安装"
+    elif conah_needs_data_app && conah_is_system_app; then
+        need_install=1
+        reason="HyperOS 17+ priv-app 需覆盖为数据应用"
+    elif [ -f "$apk" ] && { [ -f "$overlay_mark" ] || { [ "$mode" = "force" ] && conah_needs_data_app; }; }; then
+        cur_hash=$(conah_apk_fingerprint "$apk")
+        old_hash=$(cat "$overlay_mark" 2>/dev/null | tr -d ' \r\n')
+        if [ "$mode" = "force" ] || { [ -n "$cur_hash" ] && [ "$cur_hash" != "$old_hash" ]; }; then
+            need_install=1
+            reason="同步更新数据应用覆盖副本"
+        fi
+    fi
+
+    [ "$need_install" -eq 1 ] || return 0
+
     if [ ! -f "$apk" ]; then
-        conah_log "安装跳过: 找不到 $apk"
+        conah_log "安装跳过 ($reason): 找不到 $apk"
         return 1
     fi
+    if ! command -v pm >/dev/null 2>&1; then
+        conah_log "安装跳过 ($reason): 当前环境 pm 不可用"
+        return 1
+    fi
+
+    [ -n "$cur_hash" ] || cur_hash=$(conah_apk_fingerprint "$apk")
+    if [ "$mode" != "force" ] && [ -n "$cur_hash" ] && [ -f "$fail_mark" ]; then
+        fail_hash=$(cat "$fail_mark" 2>/dev/null | tr -d ' \r\n')
+        if [ "$cur_hash" = "$fail_hash" ]; then
+            return 1
+        fi
+    fi
+
     tmp=/data/local/tmp/conah-mta.apk
-    cp -f "$apk" "$tmp" 2>/dev/null || { conah_log "复制 APK 失败"; return 1; }
+    rm -f "$tmp" 2>/dev/null
+    cp -f "$apk" "$tmp" 2>/dev/null || { conah_log "复制 APK 失败 ($reason)"; return 1; }
     chmod 644 "$tmp" 2>/dev/null
-    pm install -r -g --user 0 "$tmp" >> "$CONAH_LOG" 2>&1
+    out=$(pm install -r -g --user 0 "$tmp" 2>&1)
     res=$?
     rm -f "$tmp" 2>/dev/null
     if [ "$res" -eq 0 ]; then
-        conah_log "APK 已通过 pm install 安装（普通应用形态）"
+        rm -f "$fail_mark" 2>/dev/null
+        if conah_needs_data_app || [ -f "$overlay_mark" ]; then
+            [ -d "$CONAH_DIR" ] || mkdir -p "$CONAH_DIR" 2>/dev/null
+            printf '%s\n' "$cur_hash" > "$overlay_mark" 2>/dev/null
+            chmod 644 "$overlay_mark" 2>/dev/null
+        fi
+        conah_log "APK 已通过 pm install 安装（普通应用形态，$reason）"
         return 0
     fi
-    conah_log "pm install 失败 (code=$res)，详见 $CONAH_LOG"
+    if [ -n "$cur_hash" ]; then
+        [ -d "$CONAH_DIR" ] || mkdir -p "$CONAH_DIR" 2>/dev/null
+        printf '%s\n' "$cur_hash" > "$fail_mark" 2>/dev/null
+    fi
+    conah_log "pm install 失败 ($reason, code=$res): $(printf '%s' "$out" | tr '\n' ' ' | cut -c1-200)"
     return 1
 }
 
