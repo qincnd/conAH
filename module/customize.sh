@@ -27,6 +27,26 @@ else
   ui_print "[!] 未找到内置 APK，模块脚本仍会安装，但需要自行把 APK 放到:"
   ui_print "    $APK"
 fi
+# ---- 2.5 预装为普通数据应用（规避部分 ROM 上 system_app 形态启动崩溃）----
+# 现象：HyperOS 17 / Android 17 等 ROM 会把本模块挂载的 priv-app 当系统应用启动，进程在
+#       ActivityThread.handleBindApplication → ConfigurationController.updateLocaleListFromAppContext
+#       处抛 java.lang.NullPointerException: ... Resources.getConfiguration() on null，反复闪退。
+# 处理：额外安装一份同签名的数据应用副本；PackageManager 会优先运行数据应用，系统分区里那份
+#       降级为「被覆盖的系统应用」不再被执行。安装失败（recovery 内刷入、pm 不可用等）时保持
+#       原行为，不影响模块正常使用。
+if [ -f "$APK" ] && command -v pm >/dev/null 2>&1; then
+  _tmp_apk=/data/local/tmp/conah-mta-preinstall.apk
+  if cp -f "$APK" "$_tmp_apk" 2>/dev/null; then
+    chmod 644 "$_tmp_apk" 2>/dev/null
+    if pm install -r -g --user 0 "$_tmp_apk" >/dev/null 2>&1; then
+      ui_print "[+] 伴侣 App 已预装为普通数据应用（可规避 system_app 启动崩溃）"
+    else
+      ui_print "[!] 数据应用预装失败，开机后由 service.sh 的看门狗重试"
+    fi
+    rm -f "$_tmp_apk" 2>/dev/null
+  fi
+fi
+
 if [ -f "$MODPATH/webroot/index.html" ]; then
   ui_print "[+] 已内置 KernelSU WebUI: webroot/index.html（重启激活模块后在管理器点「WebUI」进入）"
 fi
@@ -45,7 +65,11 @@ mkdir -p "$CONAH_DIR/appdata" 2>/dev/null
 chmod 755 "$CONAH_DIR" 2>/dev/null
 chmod 644 "$CONAH_CONF" 2>/dev/null
 
-if conah_detect_hyperos; then
+# 按 conah.conf 中的 OS_MODE 判定模式（auto 时才自动识别）：
+# 类原生 ROM 常从 vendor 带出 ro.mi.os.version.* / ro.miui.ui.version.* 等 MIUI 字段，
+# 直接探针会被误判成 HyperOS 而进入「精简模式」，导致 BLE 0x3331 不广播、分享面板无入口。
+# 尊重用户显式写入的 OS_MODE 可以绕过这类误判（本机就设为 OS_MODE=aosp）。
+if conah_is_hyperos_mode; then
   rom_tag=$(conah_rom_label)
   ui_print "[+] 检测到 $rom_tag 系统，自动切换为「HyperOS 精简模式」！"
   ui_print "    · 已关闭本模块 BLE/Wi-Fi Direct 文件互传与 Dual-AP 助手（直接走系统小米互传）"
